@@ -148,6 +148,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 
 <script>
 const $ = id => document.getElementById(id);
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // Approximate figures for what Teams/Zoom send a remote viewer on each kind of connection.
 const PROFILES = {
@@ -185,7 +186,6 @@ function syncDur() {
 }
 $('dur').oninput = syncDur; syncDur();
 function clampDur() { return Math.min(600, Math.max(5, Math.round(+$('dur').value || 30))); }
-const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 if (!('setSinkId' in HTMLMediaElement.prototype)) {
   $('spk').disabled = true;

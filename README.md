@@ -2,7 +2,7 @@
 
 Record a short clip of your camera and microphone and play back how you actually look and sound to people on a Teams, Zoom or Meet call.
 
-**Open it:** https://granterogers.github.io/call-check/
+**Open it:** https://granterogers.github.io/online_video_audio_test/
 
 ## What it does
 
