@@ -26,6 +26,15 @@ real-time call engine the apps use, at the bandwidth the vendors publish, and le
 3. **Record** a test from 5 seconds to 10 minutes. A red REC light shows while it runs.
 4. **Watch back** what they saw and heard, and flip to your original input at the same moment to compare.
 
+<img src="docs/overview.jpg" alt="The full Call Check screen: settings on the left, live view and checks on the right" width="100%">
+
+Settings sit in a column on the left: devices, call conditions and your connection. Everything you watch is on the right:
+the live view, then the microphone, lighting and framing, and speaker echo checks side by side, then recording and playback.
+Click any heading to fold that section away; Call Check remembers what you folded next time.
+
+Your own preview isn't mirrored, so you see what the other side sees. Turn on **Mirror my view** if you prefer the
+mirror image; it only changes your preview, never what's sent.
+
 ## What it does
 
 ### Watch back exactly what they got
@@ -33,7 +42,7 @@ real-time call engine the apps use, at the bandwidth the vendors publish, and le
 <img src="docs/playback.jpg" alt="Playback with an A/B switch between what the other side got and your original input, plus a summary" width="100%">
 
 One click switches between the call version and your original camera and mic at the same point in the clip.
-The summary underneath shows what the call delivered: resolution and frame rate, bitrates, measured packet loss and
+The summary beside the player shows what the call delivered: resolution and frame rate, bitrates, measured packet loss and
 jitter, your background noise and how far your voice stands out from it. Either clip can be downloaded.
 
 ### Real vendor bandwidth tiers
@@ -89,6 +98,7 @@ with your mic, using the noise suppression, echo cancellation and auto gain you'
 It reports how far the beeps come back above your room's own background at those pitches: under 3 dB is no echo,
 3–12 dB a faint echo, and more than that means people will hear themselves back. These are rules of thumb, not vendor
 figures. The tips tell you what to change: headphones, speaker volume, mic position, or turning echo cancellation on.
+You can stop the test at any point.
 
 ### Lighting and framing check
 

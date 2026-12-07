@@ -31,7 +31,7 @@ b,strong{font-weight:600}
 
 /* ---------- header ---------- */
 header{position:sticky;top:0;z-index:20;background:rgba(38,38,53,.82);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
-.bar{max-width:1360px;margin:auto;padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bar{max-width:1440px;margin:auto;padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand svg{flex:none}
 .brand h1{font-size:1.25rem;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.1}
@@ -49,8 +49,33 @@ header{position:sticky;top:0;z-index:20;background:rgba(38,38,53,.82);backdrop-f
 .ver{color:var(--muted);font-size:.75rem;border:1px solid var(--line);padding:3px 10px;border-radius:999px}
 
 /* ---------- layout ---------- */
-main{display:grid;grid-template-columns:340px 1fr;gap:24px;padding:28px;max-width:1360px;margin:auto}
-@media (max-width:980px){main{grid-template-columns:1fr;padding:18px}.steps{margin-left:0;width:100%}}
+main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;padding:28px;max-width:1440px;margin:auto;align-items:start}
+.side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.work{display:flex;flex-direction:column;gap:24px;min-width:0}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;align-items:stretch}
+@media (max-width:1000px){main{grid-template-columns:1fr;padding:18px}.steps{margin-left:0;width:100%}}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.875rem;padding:9px 0}
+.kv + .kv{border-top:1px solid var(--line)}
+.lenRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.lenRow label{margin:0}
+.lenRow .chips{display:flex;margin:0;flex-wrap:wrap}
+.lenRow .chips button{padding:6px 14px}
+.durBox{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.875rem}
+.durBox input{width:84px;padding:7px 10px}
+.playGrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(250px,2fr);gap:24px;align-items:start}
+.playGrid .summary{grid-template-columns:1fr 1fr;margin-top:0}
+.playGrid .summary div:first-child{grid-column:1/-1}
+@media (max-width:1250px){.playGrid{grid-template-columns:1fr}.playGrid .summary{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+/* collapsible cards: the title bar folds the card */
+.card h2[role=button]{cursor:pointer;user-select:none;border-radius:8px;transition:margin-bottom .35s var(--ease)}
+.card h2[role=button]::after{content:"";flex:none;margin-left:auto;width:12px;height:8px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .35s var(--ease),background-color .2s}
+.card h2[role=button]:hover::after{background:#fff}
+.card.collapsed h2[role=button]{margin-bottom:0}
+.card.collapsed h2[role=button]::after{transform:rotate(-90deg)}
+.cbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .4s var(--ease),opacity .3s}
+.card.collapsed .cbody{grid-template-rows:0fr;opacity:0}
+.cinner{min-height:0;overflow:hidden;padding:3px;margin:-3px}
+
 @media (max-width:700px){header{position:relative}html{scroll-padding-top:12px}.bar{padding:12px 16px;gap:10px}.brand p,.ver{display:none}.steps{gap:2px}.step{padding:4px 8px 4px 4px;font-size:.75rem}.seg{width:100%}.card{padding:18px}.card h2 .aside{display:none}}
 .col{display:flex;flex-direction:column;gap:24px;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;animation:rise .7s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
@@ -179,10 +204,10 @@ button.rec.recording .recDot{border-radius:3px;background:var(--rec)}
 .summary div:nth-child(2){animation-delay:.05s}.summary div:nth-child(3){animation-delay:.1s}.summary div:nth-child(4){animation-delay:.15s}
 .summary div:nth-child(5){animation-delay:.2s}.summary div:nth-child(6){animation-delay:.25s}.summary div:nth-child(7){animation-delay:.3s}
 .summary div>span{font-weight:600;font-size:.9375rem}
-.summary .badge{display:table;margin-top:6px;font-size:.6875rem}
+.summary .badge{display:table;margin-top:6px;font-size:.6875rem;white-space:nowrap}
 .summary small{display:block;color:var(--muted);font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
 
-footer{max-width:1360px;margin:0 auto;padding:4px 28px 36px;color:var(--muted);font-size:.8125rem}
+footer{max-width:1440px;margin:0 auto;padding:4px 28px 36px;color:var(--muted);font-size:.8125rem}
 footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -201,12 +226,12 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.15.0</span>
+    <span class="ver" id="ver">v1.16.0</span>
   </div>
 </header>
 
 <main>
-  <div class="col">
+  <aside class="side" aria-label="Settings">
     <section class="card" id="devCard" style="--i:0">
       <h2><i class="num">1</i>Devices</h2>
       <button class="primary wide" id="startBtn">Turn on camera &amp; mic</button>
@@ -224,7 +249,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
         <option value="480">480p</option>
       </select>
       <label class="check" style="margin-top:10px"><span>Mirror my view</span><input type="checkbox" id="mirror"></label>
-      <div class="hint" style="margin-top:2px">Only flips your own preview, like a mirror. The other side always sees you the right way round.</div>
+      <div class="hint" style="margin-top:2px">Only flips your own preview. The other side always sees you the right way round.</div>
     </section>
 
     <section class="card" id="condCard" style="--i:1">
@@ -250,18 +275,11 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <div class="hint">Measures against Cloudflare's speed test servers (speed.cloudflare.com), so test data goes there; nothing you record does.
         Latency and jitter are measured over the web, not the call apps' own media servers, so treat them as a guide.</div>
     </section>
+  </aside>
 
-    <section class="card" style="--i:3">
-      <h2><i class="num">3</i>Test length</h2>
-      <label for="dur" style="margin-top:0">Seconds</label>
-      <input type="number" id="dur" min="5" max="600" step="5" value="30">
-      <div class="chips" id="durChips"></div>
-    </section>
-  </div>
-
-  <div class="col">
-    <section class="card" style="--i:1">
-      <h2>Live <span class="aside">Left: your own view · Right: what the other side gets</span></h2>
+  <div class="work">
+    <section class="card" id="liveCard" style="--i:1">
+      <h2>Live view</h2>
       <div class="tiles">
         <div class="tile"><video id="preview" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">Your camera</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
         <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
@@ -285,40 +303,50 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
           <button id="fbKeep">Keep monitoring</button>
         </div>
       </div>
-      <div class="meterWrap">
+    </section>
+
+    <div class="checks">
+      <section class="card" id="micCard" style="--i:2">
+        <h2>Microphone</h2>
         <div class="meter"><div class="fill" id="meterFill"></div><div class="floor" id="meterFloor" title="Background noise level"></div></div>
         <div class="readouts">
-          <span>Mic level <b id="lvl">–</b></span>
-          <span>Background noise <b id="floor">–</b></span>
-          <span class="badge" id="floorBadge">–</span>
+          <span>Level <b id="lvl">–</b></span>
+          <span>Background <b id="floor">–</b></span>
         </div>
-      </div>
-      <div class="hint">Stay quiet for a few seconds to read your background noise. The white marker on the meter shows it.</div>
-      <div id="micWarn"></div>
-      <div class="meterWrap">
-        <div class="readouts" style="margin-top:0">
-          <span>Lighting <span class="badge" id="lightBadge">–</span></span>
-          <span>Framing <span class="badge" id="frameBadge">–</span></span>
-          <span id="lookStatus"></span>
+        <div style="margin-top:10px"><span class="badge" id="floorBadge">–</span></div>
+        <div class="hint">Stay quiet for a few seconds to read your background noise; the white marker shows it.</div>
+        <div id="micWarn"></div>
+      </section>
+
+      <section class="card" id="lookCard" style="--i:3">
+        <h2>Lighting &amp; framing</h2>
+        <div class="kv"><span>Lighting</span><span class="badge" id="lightBadge">–</span></div>
+        <div class="kv"><span>Framing</span><span class="badge" id="frameBadge">–</span></div>
+        <div class="hint" id="lookStatus"></div>
+        <div class="hint">Read from your camera twice a second; the orange box shows where your face was found.</div>
+        <div id="lookWarn"></div>
+      </section>
+
+      <section class="card" id="echoCard" style="--i:4">
+        <h2>Speaker echo</h2>
+        <div class="hint" style="margin-top:0">For calls without headphones. Plays short beeps through your speaker and listens with your mic, as a call would.
+          Use your usual call volume and stay quiet for about 6 seconds.</div>
+        <div class="row">
+          <button class="ghost" id="echoBtn" disabled>Run echo test</button>
+          <span class="badge" id="echoBadge">–</span>
         </div>
-      </div>
-      <div id="lookWarn"></div>
-    </section>
+        <div class="stats" id="echoStats"></div>
+        <div id="echoWarn"></div>
+      </section>
+    </div>
 
-    <section class="card" id="echoCard" style="--i:2">
-      <h2>Speaker echo test <span class="aside">For calls without headphones</span></h2>
-      <div class="hint" style="margin-top:0">Plays short beeps through your speaker and listens with your mic, using the audio processing chosen on the left,
-        just as a call would. Set your speaker to your usual call volume and stay quiet for about 6 seconds.</div>
-      <div class="row">
-        <button class="ghost" id="echoBtn" disabled>Run echo test</button>
-        <span class="badge" id="echoBadge">–</span>
-        <span class="stats" id="echoStats" style="margin:0"></span>
+    <section class="card" id="recCard" style="--i:5">
+      <h2><i class="num">3</i>Record a test</h2>
+      <div class="lenRow">
+        <label for="dur">Length</label>
+        <div class="chips" id="durChips"></div>
+        <div class="durBox"><input type="number" id="dur" min="5" max="600" step="5" value="30"><span>s</span></div>
       </div>
-      <div id="echoWarn"></div>
-    </section>
-
-    <section class="card" id="recCard" style="--i:3">
-      <h2>Record</h2>
       <div class="recbar">
         <button class="rec" id="recBtn" disabled><span class="recDot"></span><span id="recLabel">Record test</span></button>
         <span class="recLight" hidden>REC</span>
@@ -329,22 +357,30 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
     </section>
 
     <section class="card" id="playCard" hidden>
-      <h2>Playback</h2>
-      <div class="player">
-        <video id="player" controls playsinline></video>
-        <span class="tag" id="playTag">What they see &amp; hear</span>
-      </div>
-      <div class="stats" id="playInfo"></div>
-      <div class="row">
-        <div class="seg">
-          <button id="abRemote" class="on">What they see &amp; hear</button>
-          <button id="abRaw">Your original input</button>
+      <h2><i class="num">4</i>Watch back</h2>
+      <div class="playGrid">
+        <div>
+          <div class="player">
+            <video id="player" controls playsinline></video>
+            <span class="tag" id="playTag">What they see &amp; hear</span>
+          </div>
+          <div class="stats" id="playInfo"></div>
+          <div class="row">
+            <div class="seg">
+              <button id="abRemote" class="on">What they see &amp; hear</button>
+              <button id="abRaw">Your original input</button>
+            </div>
+          </div>
+          <div class="row">
+            <button id="dlRemote">Download (what they see)</button>
+            <button id="dlRaw">Download (original)</button>
+          </div>
         </div>
-        <button id="dlRemote">Download (what they see)</button>
-        <button id="dlRaw">Download (original)</button>
+        <div>
+          <div class="summary" id="summary"></div>
+          <div id="sumWarn"></div>
+        </div>
       </div>
-      <div class="summary" id="summary"></div>
-      <div id="sumWarn"></div>
     </section>
   </div>
 </main>
@@ -391,6 +427,26 @@ let recDbs = null;           // every level sample during a recording
 let recording = false, stopRequested = false;
 let urls = { remote: null, raw: null }, blobs = { remote: null, raw: null }, ext = 'webm';
 
+// ---------- collapsible cards ----------
+// Each card's title bar folds it away; folded cards are remembered between visits.
+const folded = new Set(JSON.parse(localStorage.getItem('callcheck.folded') || '[]'));
+function setFolded(card, on) {
+  card.classList.toggle('collapsed', on);
+  card.querySelector('h2').setAttribute('aria-expanded', String(!on));
+  if (card.id) { on ? folded.add(card.id) : folded.delete(card.id); localStorage.setItem('callcheck.folded', JSON.stringify([...folded])); }
+}
+document.querySelectorAll('.card').forEach(card => {
+  const h = card.querySelector('h2');
+  const body = document.createElement('div'), inner = document.createElement('div');
+  body.className = 'cbody'; inner.className = 'cinner';
+  while (h.nextSibling) inner.append(h.nextSibling);
+  body.append(inner); card.append(body);
+  h.tabIndex = 0; h.setAttribute('role', 'button');
+  h.onclick = () => setFolded(card, !card.classList.contains('collapsed'));
+  h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } };
+  card.classList.toggle('collapsed', folded.has(card.id));
+  h.setAttribute('aria-expanded', String(!folded.has(card.id)));
+});
 // ---------- progress steps (header) ----------
 function setStep(n) {
   [...$('steps').children].forEach((b, i) => {
@@ -402,7 +458,9 @@ function setStep(n) {
 $('steps').onclick = e => {
   const b = e.target.closest('.step');
   const card = b && $(b.dataset.go);
-  if (card && !card.hidden) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!card || card.hidden) return;
+  setFolded(card, false);
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 // ---------- setup ----------
 for (const [k, p] of Object.entries(PROFILES)) {
@@ -755,7 +813,8 @@ const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? 
 
 async function runEchoTest() {
   if (!localStream?.getAudioTracks().length || recording || mon) return;
-  $('echoBtn').disabled = true; $('recBtn').disabled = true; $('monBtn').disabled = true;
+  echoRunning = true; echoStop = false;
+  $('echoBtn').textContent = 'Stop echo test'; $('recBtn').disabled = true; $('monBtn').disabled = true;
   setBadge($('echoBadge'), { label: 'Listening…' }); $('echoStats').textContent = ''; $('echoWarn').replaceChildren();
   const ctx = audioCtx ??= new AudioContext();
   await ctx.resume();
@@ -771,10 +830,11 @@ async function runEchoTest() {
     const an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0; mic.connect(an);
     const spec = new Float32Array(an.frequencyBinCount);
     const levelAt = f => { an.getFloatFrequencyData(spec); const b = Math.round(f / ctx.sampleRate * an.fftSize); return Math.max(spec[b - 1], spec[b], spec[b + 1]); };
-    const sample = async (f, ms, into) => { const end = performance.now() + ms; await sleepMs(ms * 0.4); while (performance.now() < end) { into.push(levelAt(f)); await sleepMs(25); } };
+    const sample = async (f, ms, into) => { const end = performance.now() + ms; await sleepMs(ms * 0.4); while (performance.now() < end && !echoStop) { into.push(levelAt(f)); await sleepMs(25); } };
     const on = Object.fromEntries(ECHO.tones.map(f => [f, []])), off = Object.fromEntries(ECHO.tones.map(f => [f, []]));
-    for (let round = 0; round < ECHO.rounds; round++) {
+    for (let round = 0; round < ECHO.rounds && !echoStop; round++) {
       for (const f of ECHO.tones) {
+        if (echoStop) break;
         osc.frequency.setValueAtTime(f, ctx.currentTime);
         gain.gain.setTargetAtTime(ECHO.amp, ctx.currentTime, 0.005);
         await sample(f, ECHO.onMs, round ? on[f] : []);
@@ -782,6 +842,7 @@ async function runEchoTest() {
         await sample(f, ECHO.offMs, round ? off[f] : []);
       }
     }
+    if (echoStop) { setBadge($('echoBadge'), { label: 'Stopped' }); return; }
     const perTone = ECHO.tones.map(f => Math.max(0, median(on[f]) - median(off[f])));
     showEchoResult(Math.max(...perTone), perTone);
   } catch (e) {
@@ -789,6 +850,7 @@ async function runEchoTest() {
     $('echoStats').textContent = 'The test sound couldn\'t be played: ' + (e.message || e.name);
   } finally {
     cleanup();
+    echoRunning = false; $('echoBtn').textContent = 'Run echo test';
     $('echoBtn').disabled = false; $('recBtn').disabled = !localStream; $('monBtn').disabled = !localStream;
   }
 }
@@ -809,7 +871,7 @@ function showEchoResult(db, perTone) {
     ($('ec').checked ? ' · echo cancellation on' : ' · echo cancellation off');
   $('echoWarn').replaceChildren(...(r.tip ? [warnBox(r.label + '.', r.tip)] : []));
 }
-$('echoBtn').onclick = runEchoTest;
+$('echoBtn').onclick = () => echoRunning ? (echoStop = true) : runEchoTest();
 
 // ---------- your real connection (Cloudflare's open-source speed test engine) ----------
 // Upload is what decides the tier you can send; it's compared with each preset's published video + audio figure.
@@ -830,7 +892,7 @@ const SPEED = {
   ],
   goodRttMs: 500, goodJitterMs: 30,
 };
-let speedRun = null, speedResult = null;
+let speedRun = null, speedResult = null, echoRunning = false, echoStop = false;
 
 async function runSpeedTest() {
   if (speedRun) return;
@@ -1342,6 +1404,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   $('abRemote').classList.add('on'); $('abRaw').classList.remove('on');
   if ($('spk').value) $('player').setSinkId?.($('spk').value).catch(() => {});
   $('playCard').hidden = false;
+  setFolded($('playCard'), false);
   setStep(4);
   $('playCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   loadClip($('player'), urls.remote).then(() => $('player').play().catch(() => {}));
