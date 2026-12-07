@@ -78,15 +78,15 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
       <select id="spk"><option value="">System default</option></select>
       <label for="res">Camera resolution</label>
       <select id="res">
-        <option value="1080">1080p</option>
-        <option value="720" selected>720p</option>
+        <option value="1080" selected>1080p</option>
+        <option value="720">720p</option>
         <option value="480">480p</option>
       </select>
     </section>
 
     <section class="card">
       <h2>Call conditions</h2>
-      <label for="profile">Connection the viewer is on</label>
+      <label for="profile">Teams bandwidth tier (your upload)</label>
       <select id="profile"></select>
       <div class="hint" id="profileHint"></div>
       <label>Audio processing (what call apps apply)</label>
@@ -150,12 +150,15 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 const $ = id => document.getElementById(id);
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-// Approximate figures for what Teams/Zoom send a remote viewer on each kind of connection.
+// Microsoft's published Teams bandwidth tiers (upload, kbps), from
+// https://learn.microsoft.com/en-us/microsoftteams/prepare-network
+// height: null means no cap below the camera ("up to 1080p"). Microsoft states "up to 30 fps"; it gives no
+// lower frame rate per tier, so none is imposed: the encoder drops frames itself when bitrate is short.
 const PROFILES = {
-  best:    { name: 'Excellent (wired / fibre)',   videoKbps: 2500, height: 720, fps: 30, audioKbps: 64, hint: 'HD video and full-quality voice. Best case.' },
-  typical: { name: 'Typical home Wi-Fi',          videoKbps: 1000, height: 540, fps: 30, audioKbps: 40, hint: 'What most people on a call will see.' },
-  weak:    { name: 'Weak / busy Wi-Fi',           videoKbps: 400,  height: 360, fps: 20, audioKbps: 24, hint: 'Softer image. Background noise is harder to tell apart from your voice.' },
-  poor:    { name: 'Poor (mobile hotspot, VPN)',  videoKbps: 150,  height: 240, fps: 12, audioKbps: 12, hint: 'Worst case: blocky video, narrow-band "phone" voice.' },
+  min:     { name: 'Teams Minimum',                    videoKbps: 150,  height: 240,  fps: 30, audioKbps: 10, hint: 'Microsoft\'s minimum tier: video "up to 240p".' },
+  rec1:    { name: 'Teams Recommended (1:1 call)',     videoKbps: 1500, height: null, fps: 30, audioKbps: 58, hint: 'Microsoft\'s recommended tier for a 1:1 call: video "up to 1080p".' },
+  recMtg:  { name: 'Teams Recommended (meeting)',      videoKbps: 2500, height: null, fps: 30, audioKbps: 58, hint: 'Microsoft\'s recommended upload for a meeting: video "up to 1080p".' },
+  best:    { name: 'Teams Best performance',           videoKbps: 4000, height: null, fps: 30, audioKbps: 76, hint: 'Microsoft\'s best-performance tier: up to 1080p at 30 fps.' },
 };
 
 let localStream = null, audioCtx = null, meterSrc = null, analyser = null, meterRAF = 0;
@@ -166,10 +169,11 @@ let urls = { remote: null, raw: null }, blobs = { remote: null, raw: null }, ext
 
 // ---------- setup ----------
 for (const [k, p] of Object.entries(PROFILES)) $('profile').add(new Option(p.name, k));
-$('profile').value = 'typical';
+$('profile').value = 'rec1';
 const showHint = () => {
   const p = PROFILES[$('profile').value];
-  $('profileHint').textContent = `${p.hint} (${p.height}p @ ${p.fps} fps, ${p.videoKbps} kbps video, ${p.audioKbps} kbps audio)`;
+  $('profileHint').innerHTML = `${p.hint} ${p.videoKbps.toLocaleString()} kbps video, ${p.audioKbps} kbps audio. ` +
+    `<a href="https://learn.microsoft.com/en-us/microsoftteams/prepare-network" target="_blank" rel="noopener" style="color:var(--accent)">Source</a>`;
 };
 $('profile').onchange = showHint; showHint();
 
@@ -322,7 +326,7 @@ async function makeLoopback(stream, prof) {
     if (s.track.kind === 'video') {
       enc.maxBitrate = prof.videoKbps * 1000;
       enc.maxFramerate = prof.fps;
-      enc.scaleResolutionDownBy = Math.max(1, (s.track.getSettings().height || 720) / prof.height);
+      enc.scaleResolutionDownBy = prof.height ? Math.max(1, (s.track.getSettings().height || 720) / prof.height) : 1;
     } else {
       enc.maxBitrate = prof.audioKbps * 1000;
     }
@@ -452,7 +456,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   const snr = voice - floor;
   const cell = (t, v, cls = '') => `<div><small>${t}</small><span class="${cls}">${v}</span></div>`;
   $('summary').innerHTML =
-    cell('Connection', prof.name) +
+    cell('Teams tier', prof.name) +
     (last ? cell('Video they got', `${last.w}×${last.h} @ ${Math.round(avg('fps') || 0)} fps`) : cell('Video', 'Audio only')) +
     cell('Avg video bitrate', avg('vKbps') != null ? `${Math.round(avg('vKbps'))} kbps` : '–') +
     cell('Avg audio bitrate', avg('aKbps') != null ? `${Math.round(avg('aKbps'))} kbps` : '–') +
