@@ -3,81 +3,205 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Call Check</title>
+<title>Call Check: see and hear yourself the way your call does</title>
+<meta name="description" content="Record a short clip and play back exactly how you look and sound on a Teams, Zoom or Webex call.">
+<meta name="theme-color" content="#262635">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23333345'/%3E%3Crect x='5' y='10' width='15' height='12' rx='3' fill='none' stroke='%23F95411' stroke-width='2.2'/%3E%3Cpath d='M20 14.5l6-3.5v10l-6-3.5' fill='none' stroke='%23F95411' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1115;--panel:#171a21;--panel2:#1f232c;--line:#2b303b;--text:#e7e9ee;--muted:#98a1b0;--accent:#4f8cff;--good:#2fbf71;--warn:#f0b429;--bad:#ef5350;--rec:#e5484d}
+/* Palette: INNERGY Corporate Dark / Orange / Grey, with shades of Corporate Dark for depth. */
+:root{
+  --bg:#262635; --card:#333345; --raise:#3d3d53; --raise2:#4a4a63; --tile:#1d1d29;
+  --line:rgba(163,162,193,.14); --line2:rgba(163,162,193,.32);
+  --text:#fff; --muted:#A3A2C1; --accent:#F95411; --accent-hi:#ff6c2f; --bad:#E4323E; --good:#fff; --warn:#F95411; --rec:#E4323E;
+  --ease:cubic-bezier(.2,.8,.2,1); --r:16px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
-header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-header h1{font-size:18px;margin:0}
-header p{margin:0;color:var(--muted)}
-main{display:grid;grid-template-columns:330px 1fr;gap:20px;padding:20px 24px;max-width:1400px;margin:auto}
-@media (max-width:900px){main{grid-template-columns:1fr;padding:16px}}
-.col{display:flex;flex-direction:column;gap:20px;min-width:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
-label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
-select,input[type=number]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit}
-.check{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;margin:6px 0}
-.hint{font-size:12px;color:var(--muted);margin-top:4px}
-button{font:inherit;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 12px;cursor:pointer}
-button:hover:not(:disabled){border-color:var(--accent)}
-button:disabled{opacity:.45;cursor:default}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 Poppins,"Century Gothic",Futura,"Avenir Next",Avenir,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+b,strong{font-weight:600}
+::selection{background:var(--accent);color:#fff}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(38,38,53,.82);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
+.bar{max-width:1360px;margin:auto;padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-size:1.25rem;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.1}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.8125rem}
+.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;color:var(--muted);padding:6px 12px 6px 6px;border-radius:999px;font-size:.8125rem;font-weight:500}
+.step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:600;background:var(--raise);color:var(--muted);transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease)}
+.step.on{color:#fff;border-color:var(--line2)}
+.step.on i{background:var(--accent);color:#fff;transform:scale(1.08)}
+.step.done{color:#fff}
+.step.done i{background:var(--raise2);color:#fff}
+.step.done i::before{content:"✓"}
+.step.done i span{display:none}
+.step:disabled{opacity:.45}
+.ver{color:var(--muted);font-size:.75rem;border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+
+/* ---------- layout ---------- */
+main{display:grid;grid-template-columns:340px 1fr;gap:24px;padding:28px;max-width:1360px;margin:auto}
+@media (max-width:980px){main{grid-template-columns:1fr;padding:18px}.steps{margin-left:0;width:100%}}
+@media (max-width:700px){header{position:relative}html{scroll-padding-top:12px}.bar{padding:12px 16px;gap:10px}.brand p,.ver{display:none}.steps{gap:2px}.step{padding:4px 8px 4px 4px;font-size:.75rem}.seg{width:100%}.card{padding:18px}}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;animation:rise .7s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600;margin:0 0 14px;letter-spacing:.005em}
+.card h2 .num{font-style:normal;width:24px;height:24px;border-radius:8px;background:rgba(249,84,17,.16);color:var(--accent);display:grid;place-items:center;font-size:.8125rem;font-weight:700}
+.card h2 .aside{margin-left:auto;font-size:.75rem;font-weight:500;color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- form controls ---------- */
+label{display:block;font-size:.8125rem;font-weight:600;color:var(--muted);margin:16px 0 6px}
+select,input[type=number]{width:100%;appearance:none;-webkit-appearance:none;background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:.875rem;transition:border-color .2s,background-color .2s}
+select{padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23A3A2C1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+select:hover:not(:disabled),input[type=number]:hover:not(:disabled){border-color:var(--line2)}
+select:focus,input:focus{outline:none;border-color:var(--accent)}
+select:disabled,input:disabled{opacity:.5;cursor:default}
+optgroup{background:var(--card);color:var(--muted)} option{background:var(--card);color:#fff}
+.hint{font-size:.8125rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.hint a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.check{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;color:#fff;font-weight:400;font-size:.875rem;padding:9px 0;cursor:pointer}
+.check + .check{border-top:1px solid var(--line)}
+.check input{order:2;appearance:none;-webkit-appearance:none;margin:0;flex:none;width:40px;height:23px;border-radius:999px;background:var(--raise2);position:relative;cursor:pointer;transition:background .25s var(--ease)}
+.check input::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.check input:checked{background:var(--accent)}
+.check input:checked::after{transform:translateX(17px)}
+.check input:disabled{opacity:.5}
+input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;height:24px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--raise2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--accent);border:3px solid #fff;transition:transform .2s var(--ease)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--raise2)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid #fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- buttons ---------- */
+button{font:inherit;font-size:.875rem;font-weight:500;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);padding:9px 16px;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,transform .2s var(--ease),opacity .2s}
+button:hover:not(:disabled){border-color:#fff;transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button:disabled{opacity:.4;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600;padding:10px 20px;font-size:15px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chips button{padding:4px 10px;font-size:12px}
-.chips button.on,.seg button.on{border-color:var(--accent);color:var(--accent)}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:700px){.tiles{grid-template-columns:1fr}}
-.tile{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
+button.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var(--accent-hi)}
+button.wide{width:100%;padding:12px 16px;font-size:.9375rem}
+button.ghost.active{background:rgba(249,84,17,.14);border-color:var(--accent);color:#fff}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.chips button{padding:6px 4px;white-space:nowrap;font-size:.8125rem;border-radius:999px;border-color:var(--line)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:var(--raise);border-radius:12px;padding:4px;isolation:isolate}
+.seg::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--accent);transition:transform .4s var(--ease)}
+.seg:has(#abRaw.on)::before{transform:translateX(100%)}
+.seg button{border:0;border-radius:9px;padding:8px 16px;color:var(--muted);font-weight:500;background:transparent}
+.seg button:hover:not(:disabled){transform:none;color:#fff}
+.seg button.on{color:#fff;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.err{color:var(--bad);font-size:.8125rem;margin-top:10px}
+.err:empty{display:none}
+
+/* ---------- video tiles ---------- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.tiles{grid-template-columns:1fr}}
+.tile{position:relative;background:var(--tile);border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
 .tile video{width:100%;height:100%;object-fit:contain;display:block}
-.tile .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:4px;font-size:12px}
-.tile .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+.tag{position:absolute;left:10px;top:10px;background:rgba(29,29,41,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:500;pointer-events:none}
+.tile .empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:.8125rem;text-align:center;padding:20px}
+.tile .empty::before{content:"";width:40px;height:40px;background:var(--raise2);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#previewEmpty{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='13' height='12' rx='2.5'/%3E%3Cpath d='M15.5 10.5l6-3.5v10l-6-3.5'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
+#remoteEmpty{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4' width='19' height='13' rx='2.5'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3Ccircle cx='12' cy='10.5' r='2.5'/%3E%3C/svg%3E")}
 .mirror{transform:scaleX(-1)}
-.meter{position:relative;height:14px;background:var(--panel2);border-radius:7px;overflow:hidden;margin-top:12px}
-.meter .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--good) 0 65%,var(--warn) 65% 85%,var(--bad) 85%)}
-.meter .floor{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.8;left:0}
-.readouts{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:13px}
-.readouts b{font-weight:600}
-.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--panel2);border:1px solid var(--line)}
-.badge.good{color:var(--good);border-color:var(--good)}.badge.warn{color:var(--warn);border-color:var(--warn)}.badge.bad{color:var(--bad);border-color:var(--bad)}
-.recbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.progress{flex:1;min-width:160px;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
-.progress div{height:100%;width:0;background:var(--rec);transition:width .2s linear}
-.timer{font-variant-numeric:tabular-nums;font-size:15px;min-width:90px}
-.stats{margin-top:10px;font-size:13px;color:var(--muted);min-height:20px}
-.recLight{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.08em;color:#fff}
+.recLight{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.75rem;letter-spacing:.1em;color:#fff}
 .recLight[hidden]{display:none}
-.recLight::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 8px 2px rgba(255,45,45,.8);animation:recPulse 1s ease-in-out infinite}
-.tile .recLight{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.6);padding:3px 9px;border-radius:4px}
-@keyframes recPulse{50%{opacity:.5}}
-@media (prefers-reduced-motion:reduce){.recLight::before{animation:none}}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:0;border-radius:0}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.err{color:var(--bad);font-size:13px;margin-top:8px}
-.warnbox{margin-top:12px;padding:12px 14px;border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:rgba(240,180,41,.08);font-size:13px}
+.recLight::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rec);animation:recPulse 1.2s ease-in-out infinite}
+.tile .recLight{position:absolute;right:10px;top:10px;background:rgba(29,29,41,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:4px 10px;border-radius:999px}
+@keyframes recPulse{50%{opacity:.35;transform:scale(.8)}}
+
+/* ---------- monitor + meter ---------- */
+.monitor{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:16px}
+@media (max-width:640px){.monitor{grid-template-columns:1fr}}
+.delay{display:flex;align-items:center;gap:12px;background:var(--raise);border-radius:12px;padding:6px 14px}
+.delay label{margin:0;white-space:nowrap}
+.delay input{flex:1;min-width:100px}
+.delay b{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.stats{margin-top:12px;font-size:.8125rem;color:var(--muted);min-height:20px;font-variant-numeric:tabular-nums}
+.stats:empty{min-height:0;margin:0}
+.meterWrap{margin-top:18px;background:var(--raise);border-radius:14px;padding:14px 16px}
+.meter{position:relative;height:10px;background:var(--tile);border-radius:999px;overflow:hidden}
+.meter .fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--muted);border-radius:999px;transition:background-color .15s}
+.meter .fill.loud{background:var(--accent)}
+.meter .fill.hot{background:var(--bad)}
+.meter .floor{position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:#fff;left:0;transition:left .3s var(--ease)}
+.readouts{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:12px;font-size:.8125rem;color:var(--muted);align-items:center}
+.readouts b{color:#fff;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--raise2);color:#fff;vertical-align:1px;transition:background-color .3s,color .3s}
+.badge.good{background:rgba(255,255,255,.12);color:#fff}
+.badge.good::before{content:"✓ "}
+.badge.warn{background:rgba(249,84,17,.18);color:var(--accent-hi)}
+.badge.bad{background:rgba(228,50,62,.2);color:#ff6b74}
+
+/* ---------- warnings ---------- */
+.warnbox{position:relative;margin-top:14px;padding:14px 16px 14px 20px;border-radius:12px;background:rgba(249,84,17,.1);font-size:.875rem;line-height:1.55;animation:slideIn .45s var(--ease) both;overflow:hidden}
+.warnbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.warnbox b{color:#fff}
 .warnbox[hidden]{display:none}
-.warnbox .row{margin-top:10px}
-#player{width:100%;max-height:70vh;background:#000;border-radius:8px;display:block}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-.summary div{background:var(--panel2);border-radius:8px;padding:10px}
-.summary small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.warnbox .row{margin-top:12px}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---------- record ---------- */
+.recbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+button.rec{display:inline-flex;align-items:center;gap:10px;background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600;font-size:1rem;padding:13px 24px;border-radius:999px;outline:0 solid rgba(228,50,62,.35);transition:background-color .2s,outline-width .3s var(--ease),transform .2s var(--ease)}
+button.rec:hover:not(:disabled){border-color:var(--rec);outline-width:5px}
+.recDot{width:12px;height:12px;border-radius:50%;background:#fff;transition:border-radius .3s var(--ease),transform .3s var(--ease)}
+button.rec.recording{background:var(--card);border-color:var(--rec);animation:ring 1.6s ease-out infinite}
+button.rec.recording .recDot{border-radius:3px;background:var(--rec)}
+@keyframes ring{0%{outline:0 solid rgba(228,50,62,.5)}100%{outline:12px solid rgba(228,50,62,0)}}
+.progress{flex:1;min-width:160px;height:8px;background:var(--raise);border-radius:999px;overflow:hidden}
+.progress div{height:100%;width:0;background:var(--rec);border-radius:999px;transition:width .5s linear}
+.timer{font-variant-numeric:tabular-nums;font-size:1.0625rem;font-weight:600;min-width:100px;text-align:right}
+
+/* ---------- playback ---------- */
+#playCard:not([hidden]){animation:reveal .8s var(--ease) both}
+@keyframes reveal{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
+.player{position:relative;border-radius:14px;overflow:hidden;background:var(--tile);border:1px solid var(--line)}
+#player{width:100%;max-height:70vh;background:var(--tile);display:block}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.summary div{background:var(--raise);border-radius:12px;padding:12px 14px;font-size:.875rem;animation:rise .5s var(--ease) both}
+.summary div:nth-child(2){animation-delay:.05s}.summary div:nth-child(3){animation-delay:.1s}.summary div:nth-child(4){animation-delay:.15s}
+.summary div:nth-child(5){animation-delay:.2s}.summary div:nth-child(6){animation-delay:.25s}.summary div:nth-child(7){animation-delay:.3s}
+.summary div>span{font-weight:600;font-size:.9375rem}
+.summary .badge{display:table;margin-top:6px;font-size:.6875rem}
+.summary small{display:block;color:var(--muted);font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+
+footer{max-width:1360px;margin:0 auto;padding:4px 28px 36px;color:var(--muted);font-size:.8125rem}
+footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Call Check</h1>
-  <p>Record a short clip and hear/see yourself the way people on a Teams or Zoom call do.</p>
-  <span class="hint" id="ver" style="margin-left:auto">v1.9.0</span>
+  <div class="bar">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#333345"/><rect x="7" y="13" width="18" height="14" rx="3.5" fill="none" stroke="#F95411" stroke-width="2.2"/><path d="M25 18l7-4v12l-7-4" fill="none" stroke="#F95411" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 20h1.5M15 17.5v5M18 18.5v3M21 20h-.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div><h1>Call Check</h1><p>See and hear yourself the way your call does</p></div>
+    </div>
+    <nav class="steps" id="steps" aria-label="Progress">
+      <button class="step on" data-go="devCard"><i><span>1</span></i>Turn on</button>
+      <button class="step" data-go="condCard"><i><span>2</span></i>Pick the call</button>
+      <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
+      <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
+    </nav>
+    <span class="ver" id="ver">v1.10.0</span>
+  </div>
 </header>
 
 <main>
   <div class="col">
-    <section class="card">
-      <h2>Devices</h2>
-      <button class="primary" id="startBtn">Turn on camera &amp; mic</button>
+    <section class="card" id="devCard" style="--i:0">
+      <h2><i class="num">1</i>Devices</h2>
+      <button class="primary wide" id="startBtn">Turn on camera &amp; mic</button>
       <div class="err" id="err"></div>
       <label for="cam">Camera</label>
       <select id="cam"><option value="">Default camera</option></select>
@@ -93,43 +217,45 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
       </select>
     </section>
 
-    <section class="card">
-      <h2>Call conditions</h2>
-      <label for="profile">App &amp; bandwidth tier (your upload)</label>
+    <section class="card" id="condCard" style="--i:1">
+      <h2><i class="num">2</i>Call conditions</h2>
+      <label for="profile" style="margin-top:0">App &amp; bandwidth tier (your upload)</label>
       <select id="profile"></select>
       <div class="hint" id="profileHint"></div>
       <label for="net">Network quality</label>
       <select id="net"></select>
       <div class="hint" id="netHint"></div>
       <label>Audio processing (what call apps apply)</label>
-      <div class="check"><input type="checkbox" id="ns" checked><span>Noise suppression</span></div>
-      <div class="check"><input type="checkbox" id="ec" checked><span>Echo cancellation</span></div>
-      <div class="check"><input type="checkbox" id="agc" checked><span>Auto gain control</span></div>
+      <label class="check"><span>Noise suppression</span><input type="checkbox" id="ns" checked></label>
+      <label class="check"><span>Echo cancellation</span><input type="checkbox" id="ec" checked></label>
+      <label class="check"><span>Auto gain control</span><input type="checkbox" id="agc" checked></label>
       <div class="hint">Turn noise suppression off to hear what your room really sounds like.</div>
     </section>
 
-    <section class="card">
-      <h2>Test length</h2>
-      <label for="dur">Seconds</label>
+    <section class="card" style="--i:2">
+      <h2><i class="num">3</i>Test length</h2>
+      <label for="dur" style="margin-top:0">Seconds</label>
       <input type="number" id="dur" min="5" max="600" step="5" value="30">
       <div class="chips" id="durChips"></div>
     </section>
   </div>
 
   <div class="col">
-    <section class="card">
-      <h2>Live</h2>
+    <section class="card" style="--i:1">
+      <h2>Live <span class="aside">Left: your own view · Right: what the other side gets</span></h2>
       <div class="tiles">
-        <div class="tile"><video id="preview" class="mirror" autoplay muted playsinline></video><span class="tag">You (your view, mirrored)</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
-        <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see (live)</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
+        <div class="tile"><video id="preview" class="mirror" autoplay muted playsinline></video><span class="tag">You (mirrored)</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
+        <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
-      <div class="row">
-        <button id="monBtn" disabled>▶ Live monitor (hear &amp; see yourself)</button>
-        <label for="delay" style="margin:0">Delay</label>
-        <input type="range" id="delay" min="0" max="4" step="0.25" value="1" style="flex:1;min-width:140px">
-        <b id="delayVal" style="min-width:48px">1.00 s</b>
+      <div class="monitor">
+        <button class="ghost" id="monBtn" disabled>▶ Live monitor (hear &amp; see yourself)</button>
+        <div class="delay">
+          <label for="delay">Delay</label>
+          <input type="range" id="delay" min="0" max="4" step="0.25" value="1">
+          <b id="delayVal">1.00 s</b>
+        </div>
       </div>
-      <div class="hint">Plays you back continuously through the selected Teams tier. <b>Wear headphones</b>: through speakers, your delayed voice feeds back into the mic.</div>
+      <div class="hint">Plays you back continuously through the selected tier. <b>Wear headphones</b>: through speakers, your delayed voice feeds back into the mic.</div>
       <div class="stats" id="monStats"></div>
       <div class="warnbox" id="fbWarn" role="alert" hidden>
         <b>Feedback detected.</b> Sound from your headphones or speakers is reaching the microphone and looping back
@@ -140,19 +266,22 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
           <button id="fbKeep">Keep monitoring</button>
         </div>
       </div>
-      <div class="meter"><div class="fill" id="meterFill"></div><div class="floor" id="meterFloor" title="Background noise level"></div></div>
-      <div class="readouts">
-        <span>Mic level: <b id="lvl">–</b></span>
-        <span>Background noise: <b id="floor">–</b> <span class="badge" id="floorBadge">–</span></span>
+      <div class="meterWrap">
+        <div class="meter"><div class="fill" id="meterFill"></div><div class="floor" id="meterFloor" title="Background noise level"></div></div>
+        <div class="readouts">
+          <span>Mic level <b id="lvl">–</b></span>
+          <span>Background noise <b id="floor">–</b></span>
+          <span class="badge" id="floorBadge">–</span>
+        </div>
       </div>
-      <div class="hint">Stay quiet for a few seconds to read your background noise. The white line on the meter marks it.</div>
+      <div class="hint">Stay quiet for a few seconds to read your background noise. The white marker on the meter shows it.</div>
       <div id="micWarn"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="recCard" style="--i:2">
       <h2>Record</h2>
       <div class="recbar">
-        <button class="rec" id="recBtn" disabled>● Record test</button>
+        <button class="rec" id="recBtn" disabled><span class="recDot"></span><span id="recLabel">Record test</span></button>
         <span class="recLight" hidden>REC</span>
         <div class="progress"><div id="prog"></div></div>
         <span class="timer" id="timer">0:00 / 0:30</span>
@@ -162,9 +291,9 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 
     <section class="card" id="playCard" hidden>
       <h2>Playback</h2>
-      <div style="position:relative">
+      <div class="player">
         <video id="player" controls playsinline></video>
-        <span class="tag" id="playTag" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:4px;font-size:12px;pointer-events:none">What they see &amp; hear</span>
+        <span class="tag" id="playTag">What they see &amp; hear</span>
       </div>
       <div class="stats" id="playInfo"></div>
       <div class="row">
@@ -180,6 +309,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
     </section>
   </div>
 </main>
+<footer>Everything runs in your browser; nothing is uploaded. Bandwidth tiers and network thresholds come from the vendors' published figures. <a href="https://github.com/granterogers/online_video_audio_test#accuracy" target="_blank" rel="noopener">How accurate is this?</a></footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -222,6 +352,19 @@ let recDbs = null;           // every level sample during a recording
 let recording = false, stopRequested = false;
 let urls = { remote: null, raw: null }, blobs = { remote: null, raw: null }, ext = 'webm';
 
+// ---------- progress steps (header) ----------
+function setStep(n) {
+  [...$('steps').children].forEach((b, i) => {
+    b.classList.toggle('done', i < n - 1);
+    b.classList.toggle('on', i === n - 1);
+    if (i === n - 1 || i < n - 1) b.disabled = false;
+  });
+}
+$('steps').onclick = e => {
+  const b = e.target.closest('.step');
+  const card = b && $(b.dataset.go);
+  if (card && !card.hidden) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 // ---------- setup ----------
 for (const [k, p] of Object.entries(PROFILES)) {
   let g = [...$('profile').children].find(o => o.label === p.group);
@@ -234,7 +377,7 @@ const showHint = () => {
   const video = p.noVideo ? 'No video' : `${p.videoKbps.toLocaleString()} kbps video`;
   const audio = p.audioKbps ? `${p.audioKbps} kbps audio` : 'audio not published (browser default used)';
   $('profileHint').innerHTML = `${p.hint} ${video}, ${audio}. ` +
-    `<a href="${p.src}" target="_blank" rel="noopener" style="color:var(--accent)">Source</a>`;
+    `<a href="${p.src}" target="_blank" rel="noopener">Source</a>`;
 };
 $('profile').onchange = showHint; showHint();
 
@@ -289,6 +432,8 @@ async function openDevices() {
   $('preview').srcObject = localStream;
   $('previewEmpty').style.display = localStream.getVideoTracks().length ? 'none' : 'flex';
   $('startBtn').textContent = 'Restart devices';
+  $('startBtn').classList.remove('primary');
+  setStep(2);
   $('recBtn').disabled = false;
   $('monBtn').disabled = false;
   await listDevices();
@@ -346,7 +491,9 @@ function startMeter(stream) {
     while (levelHist.length && now - levelHist[0].t > 6000) levelHist.shift();
     if (recDbs) recDbs.push(db);
     smooth = db > smooth ? db : smooth * 0.9 + db * 0.1;          // fast attack, slow release
-    $('meterFill').style.width = dbToPct(smooth) + '%';
+    const mf = $('meterFill');
+    mf.style.transform = `scaleX(${dbToPct(smooth) / 100})`;          // transform, not width: no layout work per frame
+    mf.className = 'fill' + (smooth > -6 ? ' hot' : smooth > -18 ? ' loud' : '');
     if (now - lastText > 250) {
       lastText = now;
       const floor = percentile(levelHist.map(h => h.db), 0.1);
@@ -464,7 +611,7 @@ function showNetHint() {
   const n = curNet();
   if (!canImpair) { $('net').disabled = true; $('netHint').textContent = 'Network simulation needs Edge or Chrome.'; return; }
   $('netHint').innerHTML = n.hint + (n.lossPct ? ' Audio loses packets; video gets the jitter only (how Teams repairs lost video isn\'t published).' : '') +
-    (n.src ? ` <a href="${n.src}" target="_blank" rel="noopener" style="color:var(--accent)">Source</a>` : '');
+    (n.src ? ` <a href="${n.src}" target="_blank" rel="noopener">Source</a>` : '');
 }
 $('net').onchange = showNetHint; showNetHint();
 
@@ -627,7 +774,7 @@ async function startMonitor() {
   v.play().catch(() => {});
   $('remoteEmpty').style.display = call.remote.getVideoTracks().length ? 'none' : 'flex';
   if (!call.remote.getVideoTracks().length) $('remoteEmpty').textContent = 'Audio only';
-  $('monBtn').textContent = '■ Stop live monitor';
+  $('monBtn').textContent = '■ Stop live monitor'; $('monBtn').classList.add('active');
   $('monBtn').disabled = false;
   $('recBtn').disabled = true;
   m.timer = setInterval(async () => {
@@ -656,7 +803,7 @@ function stopMonitor() {
   v.srcObject = null; v.muted = true;
   $('remoteEmpty').style.display = 'flex';
   $('remoteEmpty').textContent = 'Starts when you record or monitor';
-  $('monBtn').textContent = '▶ Live monitor (hear & see yourself)';
+  $('monBtn').textContent = '▶ Live monitor (hear & see yourself)'; $('monBtn').classList.remove('active');
   $('monStats').textContent = '';
   $('recBtn').disabled = !localStream;
 }
@@ -745,8 +892,9 @@ function lockUi(on) {
   ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn'].forEach(id => $(id).disabled = on);
   if (canImpair) $('net').disabled = on;
   [...$('durChips').children].forEach(b => b.disabled = on);
-  $('recBtn').textContent = on ? '■ Stop' : '● Record test';
-  $('recBtn').classList.toggle('rec', true);
+  $('recLabel').textContent = on ? 'Stop' : 'Record test';
+  $('recBtn').classList.toggle('recording', on);
+  if (on) setStep(3);
 }
 
 $('recBtn').onclick = () => recording ? (stopRequested = true) : record();
@@ -857,6 +1005,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   $('abRemote').classList.add('on'); $('abRaw').classList.remove('on');
   if ($('spk').value) $('player').setSinkId?.($('spk').value).catch(() => {});
   $('playCard').hidden = false;
+  setStep(4);
   $('playCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   loadClip($('player'), urls.remote).then(() => $('player').play().catch(() => {}));
 
