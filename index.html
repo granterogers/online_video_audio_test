@@ -57,6 +57,9 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 .seg button{border:0;border-radius:0}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
+.warnbox{margin-top:12px;padding:12px 14px;border:1px solid var(--warn);border-left-width:4px;border-radius:8px;background:rgba(240,180,41,.08);font-size:13px}
+.warnbox[hidden]{display:none}
+.warnbox .row{margin-top:10px}
 #player{width:100%;max-height:70vh;background:#000;border-radius:8px;display:block}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .summary div{background:var(--panel2);border-radius:8px;padding:10px}
@@ -67,7 +70,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 <header>
   <h1>Call Check</h1>
   <p>Record a short clip and hear/see yourself the way people on a Teams or Zoom call do.</p>
-  <span class="hint" id="ver" style="margin-left:auto">v1.6.0</span>
+  <span class="hint" id="ver" style="margin-left:auto">v1.7.0</span>
 </header>
 
 <main>
@@ -125,6 +128,15 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
       </div>
       <div class="hint">Plays you back continuously through the selected Teams tier. <b>Wear headphones</b>: through speakers, your delayed voice feeds back into the mic.</div>
       <div class="stats" id="monStats"></div>
+      <div class="warnbox" id="fbWarn" role="alert" hidden>
+        <b>Feedback detected.</b> Sound from your headphones or speakers is reaching the microphone and looping back
+        every <span id="fbDelay">1 s</span>. That's what causes the blips and repeating echoes. Lower the headphone volume or move
+        the mic away from them. Stop the live monitor?
+        <div class="row">
+          <button class="primary" id="fbStop">Stop monitoring</button>
+          <button id="fbKeep">Keep monitoring</button>
+        </div>
+      </div>
       <div class="meter"><div class="fill" id="meterFill"></div><div class="floor" id="meterFloor" title="Background noise level"></div></div>
       <div class="readouts">
         <span>Mic level: <b id="lvl">–</b></span>
@@ -466,6 +478,7 @@ async function startMonitor() {
     return;
   }
   const m = mon = { call, prev: null, t0: performance.now() };
+  startFeedbackWatch(m);
   setMonitorDelay();
   const v = $('remoteLive');
   v.srcObject = call.remote;
@@ -495,6 +508,8 @@ async function startMonitor() {
 function stopMonitor() {
   if (!mon) return;
   clearInterval(mon.timer);
+  mon.feedback?.stop();
+  $('fbWarn').hidden = true;
   mon.call.close();
   mon = null;
   const v = $('remoteLive');
@@ -507,6 +522,57 @@ function stopMonitor() {
 }
 
 $('monBtn').onclick = () => mon ? stopMonitor() : startMonitor();
+
+// ---------- feedback (loop) detection for the live monitor ----------
+// In a loop, what the monitor plays comes back into the mic, so the mic's loudness envelope follows the
+// played-back envelope within a few ms. Plain speech doesn't: the playback is your voice from `delay` ago.
+// Only checked at delays of 0.5 s or more, where the two can be told apart. Flags, never stops anything.
+let feedbackSnoozedUntil = 0;
+const FB = { sampleMs: 20, windowS: 4, maxLagMs: 160, threshold: 0.6, needHits: 3, minRangeDb: 15, snoozeS: 30 };
+
+function envCorr(a, b, lag) {               // correlation of a[i + lag] with b[i]: a lagging b by `lag` samples
+  const n = a.length - lag;
+  let sa = 0, sb = 0;
+  for (let i = 0; i < n; i++) { sa += a[i + lag]; sb += b[i]; }
+  const ma = sa / n, mb = sb / n;
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) { const x = a[i + lag] - ma, y = b[i] - mb; num += x * y; da += x * x; db += y * y; }
+  return da && db ? num / Math.sqrt(da * db) : 0;
+}
+
+function startFeedbackWatch(m) {
+  const micTrack = m.call.pc1.getSenders().find(s => s.track?.kind === 'audio')?.track;
+  const outTrack = m.call.remote.getAudioTracks()[0];
+  if (!micTrack || !outTrack) return;
+  const ctx = audioCtx ??= new AudioContext();
+  const tap = t => { const src = ctx.createMediaStreamSource(new MediaStream([t])); const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an); return { src, an }; };
+  const mic = tap(micTrack), out = tap(outTrack);
+  const buf = new Float32Array(1024), N = FB.windowS * 1000 / FB.sampleMs, maxLag = FB.maxLagMs / FB.sampleMs;
+  const level = an => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.max(-90, 10 * Math.log10(s / buf.length + 1e-12)); };
+  const micEnv = [], outEnv = [];
+  let hits = 0;
+  const sampler = setInterval(() => {
+    micEnv.push(level(mic.an)); outEnv.push(level(out.an));
+    if (micEnv.length > N) { micEnv.shift(); outEnv.shift(); }
+  }, FB.sampleMs);
+  const checker = setInterval(() => {
+    const delay = +$('delay').value;
+    if (delay < 0.5 || micEnv.length < N || !$('fbWarn').hidden || performance.now() < feedbackSnoozedUntil) { hits = 0; return; }
+    if (Math.max(...outEnv) - Math.min(...outEnv) < FB.minRangeDb) { hits = 0; return; }   // playback is just quiet room noise
+    let best = 0;
+    for (let lag = 0; lag <= maxLag; lag++) best = Math.max(best, envCorr(micEnv, outEnv, lag));
+    hits = best > FB.threshold ? hits + 1 : 0;
+    if (hits >= FB.needHits) {
+      hits = 0;
+      $('fbDelay').textContent = `${delay.toFixed(delay % 1 ? 2 : 0)} s`;
+      $('fbWarn').hidden = false;
+    }
+  }, 1000);
+  m.feedback = { stop() { clearInterval(sampler); clearInterval(checker); mic.src.disconnect(); out.src.disconnect(); } };
+}
+
+$('fbStop').onclick = () => stopMonitor();
+$('fbKeep').onclick = () => { $('fbWarn').hidden = true; feedbackSnoozedUntil = performance.now() + FB.snoozeS * 1000; };
 $('profile').addEventListener('change', () => {
   if (!mon) return;
   const next = PROFILES[$('profile').value], cur = mon.call.prof;
