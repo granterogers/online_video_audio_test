@@ -26,11 +26,18 @@ real-time call engine the apps use, at the bandwidth the vendors publish, and le
 3. **Record** a test from 5 seconds to 10 minutes. A red REC light shows while it runs.
 4. **Watch back** what they saw and heard, and flip to your original input at the same moment to compare.
 
-<img src="docs/overview.jpg" alt="The full Call Check screen: settings on the left, live view and checks on the right" width="100%">
+<img src="docs/overview.jpg" alt="The Call Check screen: settings on the left, live view and recording in the middle, status on the right" width="100%">
 
-Settings sit in a column on the left: devices, call conditions and your connection. Everything you watch is on the right:
-the live view, then the microphone, lighting and framing, and speaker echo checks side by side, then recording and playback.
-Click any heading to fold that section away; Call Check remembers what you folded next time.
+The screen has three parts:
+
+- **Settings** (left): everything you put in. Your devices, the app and bandwidth tier, the network quality, and audio processing.
+- **Live view and recording** (middle): your camera next to what the other side sees, the live monitor, recording, and playback.
+- **Status** (right): how you're coming across right now. Lighting and framing, your mic and background noise, your
+  connection, and the speaker echo test. Its heading counts anything that needs fixing.
+
+Fold either side panel down to a slim rail and the middle widens to fill the space. Sections inside a panel fold too,
+and Call Check remembers what you folded. On a narrower screen Status moves under the middle; on a phone everything
+stacks, starting with the live view.
 
 Your own preview isn't mirrored, so you see what the other side sees. Turn on **Mirror my view** if you prefer the
 mirror image; it only changes your preview, never what's sent.
@@ -76,7 +83,7 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 
 ### Mic and room checks
 
-- A live meter shows your mic level, turning orange and then red as you get loud, with a marker for the room's background noise.
+- A live meter shows your mic level, turning brighter shades of blue as you get loud, with a marker for the room's background noise.
 - The background noise is rated from quiet room to noisy room.
 - Warnings appear only when there's a problem: your mic **clipping** (distorting at its maximum level), a voice that's
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
@@ -87,14 +94,18 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
   and Webex Smart Audio defaults to Noise removal ([Webex](https://help.webex.com/en-us/article/3jqfrs)).
   All three have it on by default, so the switches start on.
 
-### Test your real connection
+### Your real connection, checked automatically
 
-One click measures your actual upload, download, round trip and jitter (idle, and while uploading, which is what a
+As soon as the page opens, Call Check measures your actual upload, download, round trip and jitter in the background (idle, and while uploading, which is what a
 call does) with Cloudflare's open-source speed test engine. Call Check then shows the best tier each app's published
 figures say your upload can carry, with a button to switch to that Teams tier, and flags a round trip or jitter over
 Microsoft's limits for a good call (500 ms and 30 ms). Test data goes to speed.cloudflare.com; the results summary
 the engine would normally post back to Cloudflare is switched off. Latency and jitter are measured over the web rather
 than the apps' own media servers, so treat them as a guide.
+
+Under the tier picker, Call Check says whether your measured upload can carry the tier you chose. Every recording's summary
+reports your connection too, and warns when it couldn't carry that tier on a real call (the app would drop to lower
+quality than the recording shows) or when round trip or jitter is over Microsoft's limits. Click **Test again** to re-measure.
 
 ### Speaker echo test
 
@@ -107,7 +118,7 @@ You can stop the test at any point.
 
 ### Lighting and framing check
 
-While your camera is on, Call Check finds your face and measures the light on it twice a second, and an orange box
+While your camera is on, Call Check finds your face and measures the light on it twice a second, and a blue box
 follows your face on your own preview. It flags, in plain words, only what needs fixing:
 
 - **Lighting:** too dark, backlit (a bright window behind you darkening your face), washed out, or the camera showing nothing at all (privacy shutter).
