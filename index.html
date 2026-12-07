@@ -201,7 +201,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.14.0</span>
+    <span class="ver" id="ver">v1.15.0</span>
   </div>
 </header>
 
@@ -223,6 +223,8 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
         <option value="720">720p</option>
         <option value="480">480p</option>
       </select>
+      <label class="check" style="margin-top:10px"><span>Mirror my view</span><input type="checkbox" id="mirror"></label>
+      <div class="hint" style="margin-top:2px">Only flips your own preview, like a mirror. The other side always sees you the right way round.</div>
     </section>
 
     <section class="card" id="condCard" style="--i:1">
@@ -261,7 +263,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
     <section class="card" style="--i:1">
       <h2>Live <span class="aside">Left: your own view · Right: what the other side gets</span></h2>
       <div class="tiles">
-        <div class="tile"><video id="preview" class="mirror" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">You (mirrored)</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
+        <div class="tile"><video id="preview" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">Your camera</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
         <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
       <div class="monitor">
@@ -499,6 +501,11 @@ async function listDevices() {
 navigator.mediaDevices.addEventListener('devicechange', () => localStream && listDevices());
 
 $('startBtn').onclick = openDevices;
+// Mirroring only flips your own preview; remembered between visits.
+const applyMirror = () => { $('preview').classList.toggle('mirror', $('mirror').checked); localStorage.setItem('callcheck.mirror', $('mirror').checked ? '1' : '0'); if (lookHist.length) renderLook(); };
+$('mirror').checked = localStorage.getItem('callcheck.mirror') === '1';
+$('mirror').onchange = applyMirror;
+$('preview').classList.toggle('mirror', $('mirror').checked);
 ['cam', 'mic', 'res', 'ns', 'ec', 'agc'].forEach(id => $(id).addEventListener('change', () => localStream && !recording && openDevices()));
 $('spk').onchange = () => ['player', 'remoteLive'].forEach(id => $(id).setSinkId?.($('spk').value).catch(e => $('err').textContent = e.message));
 
@@ -627,7 +634,7 @@ async function loadFaceDetector() {
   }
 }
 
-// One reading: face box (fractions of the frame, unmirrored) and brightness inside / outside it.
+// One reading: face box (fractions of the frame) and brightness inside / outside it.
 function measureLook() {
   const v = $('preview');
   if (!v.videoWidth || v.readyState < 2) return null;
@@ -695,13 +702,13 @@ function rateFraming(m) {
   return { label: 'Well framed', level: 'good', tip: '' };
 }
 
-// Orange box over your face on your own (mirrored) preview, allowing for letterboxing.
+// Orange box over your face on your own preview, allowing for letterboxing.
 function placeFaceBox(face) {
   const box = $('faceBox'), v = $('preview');
   if (!face || !v.videoWidth) { box.hidden = true; return; }
   const tw = v.clientWidth, th = v.clientHeight, va = v.videoWidth / v.videoHeight;
   const w = tw / th > va ? th * va : tw, h = tw / th > va ? th : tw / va, ox = (tw - w) / 2, oy = (th - h) / 2;
-  Object.assign(box.style, { left: `${ox + (1 - face.x - face.w) * w}px`, top: `${oy + face.y * h}px`, width: `${face.w * w}px`, height: `${face.h * h}px` });
+  Object.assign(box.style, { left: `${ox + ($('mirror').checked ? 1 - face.x - face.w : face.x) * w}px`, top: `${oy + face.y * h}px`, width: `${face.w * w}px`, height: `${face.h * h}px` });
   box.hidden = false;
 }
 
