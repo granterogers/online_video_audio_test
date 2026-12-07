@@ -73,6 +73,14 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
 - Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
 
+### Speaker echo test
+
+For calls without headphones. Call Check plays short beeps at three pitches through your chosen speaker and listens
+with your mic, using the noise suppression, echo cancellation and auto gain you've chosen, just as a call app would.
+It reports how far the beeps come back above your room's own background at those pitches: under 3 dB is no echo,
+3–12 dB a faint echo, and more than that means people will hear themselves back. These are rules of thumb, not vendor
+figures. The tips tell you what to change: headphones, speaker volume, mic position, or turning echo cancellation on.
+
 ### Lighting and framing check
 
 While your camera is on, Call Check finds your face and measures the light on it twice a second, and an orange box

@@ -201,7 +201,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.12.0</span>
+    <span class="ver" id="ver">v1.13.0</span>
   </div>
 </header>
 
@@ -294,7 +294,19 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <div id="lookWarn"></div>
     </section>
 
-    <section class="card" id="recCard" style="--i:2">
+    <section class="card" id="echoCard" style="--i:2">
+      <h2>Speaker echo test <span class="aside">For calls without headphones</span></h2>
+      <div class="hint" style="margin-top:0">Plays short beeps through your speaker and listens with your mic, using the audio processing chosen on the left,
+        just as a call would. Set your speaker to your usual call volume and stay quiet for about 6 seconds.</div>
+      <div class="row">
+        <button class="ghost" id="echoBtn" disabled>Run echo test</button>
+        <span class="badge" id="echoBadge">–</span>
+        <span class="stats" id="echoStats" style="margin:0"></span>
+      </div>
+      <div id="echoWarn"></div>
+    </section>
+
+    <section class="card" id="recCard" style="--i:3">
       <h2>Record</h2>
       <div class="recbar">
         <button class="rec" id="recBtn" disabled><span class="recDot"></span><span id="recLabel">Record test</span></button>
@@ -443,6 +455,7 @@ async function openDevices() {
     $('err').textContent = `Couldn't open the device: ${e.message || e.name}. Another app (Teams, Zoom) may be using it. Close that app, or pick a different device.`;
     $('recBtn').disabled = true;
     $('monBtn').disabled = true;
+    $('echoBtn').disabled = true;
     return;
   }
   $('preview').srcObject = localStream;
@@ -452,6 +465,7 @@ async function openDevices() {
   setStep(2);
   $('recBtn').disabled = false;
   $('monBtn').disabled = false;
+  $('echoBtn').disabled = false;
   await listDevices();
   startMeter(localStream);
   startLook();
@@ -713,6 +727,74 @@ function startLook() {
   }, LOOK.everyMs);
 }
 
+// ---------- speaker echo test ----------
+// Plays tone bursts through the chosen speaker and listens on the mic track the call would get (with the
+// current noise suppression / echo cancellation / auto gain settings). For each pitch, the mic's level at that
+// pitch while the tone plays is compared with its level in the gaps between tones: the difference (dB) is how
+// much of your speaker the other side would hear back. The first round is skipped while the echo canceller adapts.
+// Ratings are rules of thumb (no call app publishes echo figures): under 3 dB is indistinguishable from the room.
+const ECHO = { tones: [600, 1200, 2400], onMs: 360, offMs: 260, rounds: 3, amp: 0.25, faint: 3, clear: 12 };
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : -Infinity; };
+
+async function runEchoTest() {
+  if (!localStream?.getAudioTracks().length || recording || mon) return;
+  $('echoBtn').disabled = true; $('recBtn').disabled = true; $('monBtn').disabled = true;
+  setBadge($('echoBadge'), { label: 'Listening…' }); $('echoStats').textContent = ''; $('echoWarn').replaceChildren();
+  const ctx = audioCtx ??= new AudioContext();
+  await ctx.resume();
+  const dest = ctx.createMediaStreamDestination(), osc = ctx.createOscillator(), gain = ctx.createGain();
+  gain.gain.value = 0; osc.connect(gain).connect(dest); osc.start();
+  const out = new Audio(); out.srcObject = dest.stream;
+  const cleanup = () => { osc.stop(); osc.disconnect(); gain.disconnect(); out.pause(); out.srcObject = null; mic?.disconnect(); };
+  let mic = null;
+  try {
+    if ($('spk').value && out.setSinkId) await out.setSinkId($('spk').value);
+    await out.play();
+    mic = ctx.createMediaStreamSource(new MediaStream(localStream.getAudioTracks()));
+    const an = ctx.createAnalyser(); an.fftSize = 4096; an.smoothingTimeConstant = 0; mic.connect(an);
+    const spec = new Float32Array(an.frequencyBinCount);
+    const levelAt = f => { an.getFloatFrequencyData(spec); const b = Math.round(f / ctx.sampleRate * an.fftSize); return Math.max(spec[b - 1], spec[b], spec[b + 1]); };
+    const sample = async (f, ms, into) => { const end = performance.now() + ms; await sleepMs(ms * 0.4); while (performance.now() < end) { into.push(levelAt(f)); await sleepMs(25); } };
+    const on = Object.fromEntries(ECHO.tones.map(f => [f, []])), off = Object.fromEntries(ECHO.tones.map(f => [f, []]));
+    for (let round = 0; round < ECHO.rounds; round++) {
+      for (const f of ECHO.tones) {
+        osc.frequency.setValueAtTime(f, ctx.currentTime);
+        gain.gain.setTargetAtTime(ECHO.amp, ctx.currentTime, 0.005);
+        await sample(f, ECHO.onMs, round ? on[f] : []);
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.005);
+        await sample(f, ECHO.offMs, round ? off[f] : []);
+      }
+    }
+    const perTone = ECHO.tones.map(f => Math.max(0, median(on[f]) - median(off[f])));
+    showEchoResult(Math.max(...perTone), perTone);
+  } catch (e) {
+    setBadge($('echoBadge'), { label: 'Couldn\'t run', level: 'warn' });
+    $('echoStats').textContent = 'The test sound couldn\'t be played: ' + (e.message || e.name);
+  } finally {
+    cleanup();
+    $('echoBtn').disabled = false; $('recBtn').disabled = !localStream; $('monBtn').disabled = !localStream;
+  }
+}
+
+function rateEcho(db) {
+  const ecOff = !$('ec').checked;
+  if (db < ECHO.faint) return { label: 'No echo heard', level: 'good', tip: '' };
+  const fix = ecOff ? 'Turn echo cancellation on (every call app uses it), use headphones, or lower the speaker volume.'
+                    : 'Use headphones, lower the speaker volume, or move the mic further from the speakers.';
+  if (db < ECHO.clear) return { label: 'Faint echo', level: 'warn', tip: `Your mic picks up a little of your speaker, so people may hear a faint echo of themselves. ${fix}` };
+  return { label: 'Echo', level: 'bad', tip: `Your mic clearly hears your speaker, so people will hear themselves back after a short delay. ${fix}` };
+}
+
+function showEchoResult(db, perTone) {
+  const r = rateEcho(db);
+  setBadge($('echoBadge'), r);
+  $('echoStats').textContent = `Test sound came back ${db.toFixed(0)} dB above your room (600 / 1,200 / 2,400 Hz: ${perTone.map(d => d.toFixed(0)).join(' / ')} dB)` +
+    ($('ec').checked ? ' · echo cancellation on' : ' · echo cancellation off');
+  $('echoWarn').replaceChildren(...(r.tip ? [warnBox(r.label + '.', r.tip)] : []));
+}
+$('echoBtn').onclick = runEchoTest;
+
 // ---------- loopback "call" ----------
 // What actually goes into the call. Phone dial-in sends audio only, cut to the telephone band.
 function buildSendStream(stream, prof) {
@@ -929,6 +1011,7 @@ async function startMonitor() {
   $('monBtn').textContent = '■ Stop live monitor'; $('monBtn').classList.add('active');
   $('monBtn').disabled = false;
   $('recBtn').disabled = true;
+  $('echoBtn').disabled = true;
   m.timer = setInterval(async () => {
     const s = await readStats(call.pc2, m.prev);
     if (mon !== m) return;
@@ -958,6 +1041,7 @@ function stopMonitor() {
   $('monBtn').textContent = '▶ Live monitor (hear & see yourself)'; $('monBtn').classList.remove('active');
   $('monStats').textContent = '';
   $('recBtn').disabled = !localStream;
+  $('echoBtn').disabled = !localStream;
 }
 
 $('monBtn').onclick = () => mon ? stopMonitor() : startMonitor();
@@ -1041,7 +1125,7 @@ function setRecLight(on) {
 
 function lockUi(on) {
   recording = on;
-  ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn'].forEach(id => $(id).disabled = on);
+  ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn', 'echoBtn'].forEach(id => $(id).disabled = on);
   if (canImpair) $('net').disabled = on;
   [...$('durChips').children].forEach(b => b.disabled = on);
   $('recLabel').textContent = on ? 'Stop' : 'Record test';
