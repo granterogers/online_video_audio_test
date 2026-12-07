@@ -21,23 +21,20 @@ real-time call engine the apps use, at the bandwidth the vendors publish, and le
 
 ## Use it in four steps
 
-1. **Turn on** your camera and mic, and pick the camera, microphone, speaker and resolution you'll use on calls.
-2. **Pick the call**: the app and bandwidth tier, the network quality, and the audio processing.
-3. **Record** a test from 5 seconds to 10 minutes. A red REC light shows while it runs.
+1. **Input settings:** turn on your camera and mic, and pick the camera, microphone, speaker and resolution you'll use
+   on calls. Once the camera is on, this folds down to one line naming your devices; click it to change them.
+2. **Call:** pick the app from the Teams, Zoom, Webex or Phone tabs, then its bandwidth tier and the network quality.
+   That app's audio processing sits right underneath, with a note on what the app does to your voice by default.
+3. **Record** a test from 5 seconds to 10 minutes. A REC light shows while it runs.
 4. **Watch back** what they saw and heard, and flip to your original input at the same moment to compare.
 
-<img src="docs/overview.jpg" alt="The Call Check screen: settings on the left, live view and recording in the middle, status on the right" width="100%">
+<img src="docs/overview.jpg" alt="The Call Check screen: input settings, call and a large live view on the left, the Checks panel on the right" width="100%">
 
-The screen has three parts:
-
-- **Settings** (left): everything you put in. Your devices, the app and bandwidth tier, the network quality, and audio processing.
-- **Live view and recording** (middle): your camera next to what the other side sees, the live monitor, recording, and playback.
-- **Status** (right): how you're coming across right now. Lighting and framing, your mic and background noise, your
-  connection, and the speaker echo test. Its heading counts anything that needs fixing.
-
-Fold either side panel down to a slim rail and the middle widens to fill the space. Sections inside a panel fold too,
-and Call Check remembers what you folded. On a narrower screen Status moves under the middle; on a phone everything
-stacks, starting with the live view.
+The four steps run down the left, with the live view as wide as the screen allows. On the right, one **Checks** panel
+shows how you're coming across right now: lighting and framing, your mic level, your connection and the speaker echo
+test. Its heading counts anything that needs fixing. Fold it down to a slim rail and the live view widens to fill the
+space; Call Check remembers what you folded. On a narrower screen Checks moves under the live view, and on a phone
+everything stacks.
 
 Your own preview isn't mirrored, so you see what the other side sees. Turn on **Mirror my view** if you prefer the
 mirror image; it only changes your preview, never what's sent.
@@ -46,11 +43,11 @@ mirror image; it only changes your preview, never what's sent.
 
 ### Watch back exactly what they got
 
-<img src="docs/playback.jpg" alt="Playback with an A/B switch between what the other side got and your original input, plus a summary" width="100%">
+<img src="docs/playback.jpg" alt="Playback with an A/B switch between what the other side got and your original input" width="100%">
 
-One click switches between the call version and your original camera and mic at the same point in the clip.
-The summary beside the player shows what the call delivered: resolution and frame rate, bitrates, measured packet loss and
-jitter, your background noise and how far your voice stands out from it. Either clip can be downloaded.
+Just the clip, large. One click switches between the call version and your original camera and mic at the same point
+in the clip, and either one can be downloaded. A note appears under the player only if something needs fixing, such
+as a connection too slow to carry the tier you recorded.
 
 ### Real vendor bandwidth tiers
 
@@ -73,7 +70,7 @@ Add packet loss and jitter on top of the bandwidth limit (Edge and Chrome):
 - **Teams "poor" line:** 10% loss, 30 ms jitter, where Microsoft's Call Quality Dashboard starts classing audio as poor ([source](https://learn.microsoft.com/en-us/microsoftteams/stream-classification-in-call-quality-dashboard)).
 
 Audio packets are dropped at exactly the stated rate, at random positions (one in every 10 for 10%), and every packet
-gets a random delay. Video gets the delay only. The summary reports the loss and jitter actually measured during your clip.
+gets a random delay. Video gets the delay only.
 
 ### Live monitor
 
@@ -83,12 +80,13 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 
 ### Mic and room checks
 
-- A live meter shows your mic level, turning brighter shades of blue as you get loud, with a marker for the room's background noise.
+- Live meters show your mic level for the left and right channels separately, graded green to amber to red as you
+  get loud, with a marker for the room's background noise. A mono mic shows the same level on both and says so.
 - The background noise is rated from quiet room to noisy room.
 - Warnings appear only when there's a problem: your mic **clipping** (distorting at its maximum level), a voice that's
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
 - Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
-- Under the switches, a note says what the app you picked does to your voice by default, from its own help pages:
+- The switches sit with the app you picked, and a note under them says what the app you picked does to your voice by default, from its own help pages:
   Teams sets noise suppression to Auto ([Microsoft](https://support.microsoft.com/en-us/office/reduce-background-noise-in-teams-meetings-1a9c6819-137d-4b3b-a1c8-4ab20b234c0d)),
   Zoom sets background noise suppression to Auto ([Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059985)),
   and Webex Smart Audio defaults to Noise removal ([Webex](https://help.webex.com/en-us/article/3jqfrs)).
@@ -97,15 +95,15 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 ### Your real connection, checked automatically
 
 As soon as the page opens, Call Check measures your actual upload, download, round trip and jitter in the background (idle, and while uploading, which is what a
-call does) with Cloudflare's open-source speed test engine. Call Check then shows the best tier each app's published
-figures say your upload can carry, with a button to switch to that Teams tier, and flags a round trip or jitter over
-Microsoft's limits for a good call (500 ms and 30 ms). Test data goes to speed.cloudflare.com; the results summary
-the engine would normally post back to Cloudflare is switched off. Latency and jitter are measured over the web rather
-than the apps' own media servers, so treat them as a guide.
+call does) with Cloudflare's open-source speed test engine. The Checks panel gives one verdict for the tier you picked
+(good, unsteady, slow round trip, or too slow for this tier) on a single line of readings, and flags a round trip or
+jitter over Microsoft's limits for a good call (500 ms and 30 ms). Next to the tier picker, a small badge says whether
+your upload fits that tier. Test data goes to speed.cloudflare.com; the results summary the engine would normally post
+back to Cloudflare is switched off. Latency and jitter are measured over the web rather than the apps' own media
+servers, so treat them as a guide.
 
-Under the tier picker, Call Check says whether your measured upload can carry the tier you chose. Every recording's summary
-reports your connection too, and warns when it couldn't carry that tier on a real call (the app would drop to lower
-quality than the recording shows) or when round trip or jitter is over Microsoft's limits. Click **Test again** to re-measure.
+After a recording, Call Check warns if your connection couldn't carry that tier on a real call (the app would drop to
+lower quality than the recording shows). Click **Test again** to re-measure.
 
 ### Speaker echo test
 
@@ -126,7 +124,7 @@ follows your face on your own preview. It flags, in plain words, only what needs
 
 The face finder is Google's MediaPipe face detector. It downloads once and then runs inside the page, so your picture
 never leaves your browser. The thresholds are photography rules of thumb for webcam video, not vendor figures (no call
-app publishes any), and the lighting and framing found during a recording are added to its summary.
+app publishes any).
 
 ### Works on your phone too
 

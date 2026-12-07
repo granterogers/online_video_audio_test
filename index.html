@@ -21,24 +21,24 @@
   --bg:#0a1424; --card:#11203a; --raise:#182b4a; --raise2:#22395f; --tile:#071020;
   --line:rgba(140,180,240,.14); --line2:rgba(140,180,240,.32);
   --text:#fff; --muted:#9db4d8; --accent:#2b6ff0; --accent-hi:#6ea8ff; --bad:#cfe3ff; --good:#fff; --warn:#8cc8ff; --rec:#1a5fd8;
-  --ease:cubic-bezier(.2,.8,.2,1); --r:16px;
+  --ease:cubic-bezier(.2,.8,.2,1); --r:12px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:96px}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 Poppins,"Century Gothic",Futura,"Avenir Next",Avenir,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 Poppins,"Century Gothic",Futura,"Avenir Next",Avenir,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 b,strong{font-weight:600}
 ::selection{background:var(--accent);color:#fff}
 
 /* ---------- header ---------- */
 header{position:sticky;top:0;z-index:20;background:rgba(10,20,36,.82);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
-.bar{max-width:1720px;margin:auto;padding:14px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bar{max-width:1720px;margin:auto;padding:9px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand svg{flex:none}
-.brand h1{font-size:1.25rem;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.1}
-.brand p{margin:2px 0 0;color:var(--muted);font-size:.8125rem}
+.brand h1{font-size:1.0625rem;font-weight:700;margin:0;letter-spacing:-.01em;line-height:1.1}
+.brand p{margin:1px 0 0;color:var(--muted);font-size:.75rem}
 .steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.step{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;color:var(--muted);padding:6px 12px 6px 6px;border-radius:999px;font-size:.8125rem;font-weight:500}
-.step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:600;background:var(--raise);color:var(--muted);transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease)}
+.step{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;color:var(--muted);padding:3px 10px 3px 3px;border-radius:999px;font-size:.75rem;font-weight:500}
+.step i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:600;background:var(--raise);color:var(--muted);transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease)}
 .step.on{color:#fff;border-color:var(--line2)}
 .step.on i{background:var(--accent);color:#fff;transform:scale(1.08)}
 .step.done{color:#fff}
@@ -48,57 +48,72 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,20,36,.82);backdrop-f
 .step:disabled{opacity:.45}
 .ver{color:var(--muted);font-size:.75rem;border:1px solid var(--line);padding:3px 10px;border-radius:999px}
 
-/* ---------- layout: Settings | Live view & recording | Status ---------- */
-/* Each side panel folds to a slim rail and the centre widens to fill the space (wide screens);
-   below 1400px Status moves under the centre; below 1000px everything stacks in one column. */
-main{--lw:330px;--rw:340px;display:grid;grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);gap:22px;padding:24px 28px;max-width:1720px;margin:auto;align-items:start;transition:grid-template-columns .45s var(--ease)}
-main.foldL{--lw:58px} main.foldR{--rw:58px}
-.panel{display:flex;flex-direction:column;gap:16px;min-width:0}
-.panelBody{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* ---------- layout: main column (inputs, call, live view, watch back) | Checks ---------- */
+/* Checks stays in view while you scroll and folds to a slim rail so the camera gets wider;
+   below 1100px it moves under the main column. */
+main{--rw:320px;display:grid;grid-template-columns:minmax(0,1fr) var(--rw);gap:16px;padding:16px 24px 20px;max-width:1720px;margin:auto;align-items:start;transition:grid-template-columns .45s var(--ease)}
+main.foldR{--rw:46px}
+.work{display:flex;flex-direction:column;gap:14px;min-width:0;container-type:inline-size}
+.panel{display:flex;flex-direction:column;gap:10px;min-width:0;position:sticky;top:70px;max-height:calc(100vh - 86px)}
+.panelBody{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--raise2) transparent}
 .panel.folded .panelBody{display:none}
-.work{display:flex;flex-direction:column;gap:22px;min-width:0;container-type:inline-size}
-.panelHead{display:flex;align-items:center;gap:10px;width:100%;background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;font-size:.9375rem;font-weight:600;color:#fff;text-align:left;white-space:nowrap;overflow:hidden}
+.panelHead{display:flex;align-items:center;gap:9px;width:100%;background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:9px 14px;font-size:.875rem;font-weight:600;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;flex:none}
 .panelHead:hover:not(:disabled){transform:none;border-color:var(--line2)}
-.panelHead .ico{width:20px;height:20px;flex:none;fill:none;stroke:var(--accent-hi);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.panelHead .ico{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-hi);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .panelHead .badge{margin-inline-start:auto}
-.panelHead::after{content:"";flex:none;margin-inline-start:auto;width:12px;height:8px;background:var(--muted);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .35s var(--ease)}
-#statPanel .panelHead::after{margin-inline-start:10px}
+.panelHead::after{content:"";flex:none;margin-inline-start:10px;width:12px;height:8px;background:var(--muted);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .35s var(--ease)}
 .panel.folded .panelHead::after{transform:rotate(-90deg)}
 :root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-@media (min-width:1000px){
-  /* folded side panel = vertical rail */
-  .panel.folded .panelHead{writing-mode:vertical-rl;padding:16px 0;align-items:center;justify-content:flex-start;min-height:240px;gap:12px}
+@media (min-width:1100px){
+  .panel.folded .panelHead{writing-mode:vertical-rl;padding:14px 0;align-items:center;min-height:200px;gap:10px}
   .panel.folded .panelHead .ico{transform:rotate(90deg)}
-  .panel.folded .panelHead .badge{margin:0;padding:10px 2px}
-  .panel.folded .panelHead::after{margin-inline-start:0}
-  #setPanel.folded .panelHead::after{transform:rotate(-90deg)}
-  #statPanel.folded .panelHead::after{transform:rotate(90deg)}
+  .panel.folded .panelHead .badge{margin:0;padding:8px 2px}
+  .panel.folded .panelHead::after{margin-inline-start:0;transform:rotate(90deg)}
 }
-@media (max-width:1399px){
-  main{grid-template-columns:var(--lw) minmax(0,1fr)}
-  #setPanel{grid-row:1/span 2}
-  #statPanel{grid-column:2}
-  #statPanel .panelBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
-  #statPanel.folded .panelBody{display:none}
-  #statPanel.folded .panelHead{writing-mode:horizontal-tb;min-height:0;padding:12px 16px}
-  #statPanel.folded .panelHead .ico{transform:none}
-  #statPanel.folded .panelHead .badge{padding:2px 10px;margin-inline-start:auto}
-  #statPanel.folded .panelHead::after{margin-inline-start:10px}
-  #statPanel.folded .panelHead::after{transform:rotate(-90deg)}
-}
-@media (max-width:999px){main{grid-template-columns:1fr;padding:16px}#setPanel{grid-row:auto;order:3}#statPanel{grid-column:auto;order:2}.work{order:1}.steps{margin-left:0;width:100%}.panel.folded .panelHead::after{transform:rotate(-90deg)}}
-.kv{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.875rem;padding:9px 0}
-.kv + .kv{border-top:1px solid var(--line)}
-.lenRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+@media (max-width:1099px){main{grid-template-columns:1fr;padding:12px}.panel{position:static;max-height:none}.panelBody{overflow:visible}.steps{margin-left:0;width:100%}}
+/* input settings */
+.devGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@container (max-width:700px){.devGrid{grid-template-columns:1fr 1fr}}
+.row.tight{margin-top:10px;gap:8px 16px}
+.check.inline{display:inline-flex;gap:8px;padding:0;border:0!important;font-size:.8125rem}
+/* call bar */
+.callRow{display:flex;gap:10px 12px;align-items:end;flex-wrap:wrap}
+.callField{flex:1;min-width:180px}
+.tabs{display:inline-flex;background:var(--raise);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:7px;padding:6px 14px;color:var(--muted);background:transparent;font-weight:500}
+.tabs button:hover:not(:disabled){transform:none;color:#fff}
+.tabs button.on{background:var(--accent);color:#fff;font-weight:600}
+#profileFit{font-weight:500;margin-left:6px}
+#profileFit .badge{font-size:.625rem;padding:1px 7px;vertical-align:0}
+.procRow{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.procLabel{font-size:.75rem;font-weight:600;color:var(--muted)}
+/* live view controls */
+.controls{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.controls .delay{flex:1;min-width:220px;max-width:440px}
+.lenRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lenRow label{margin:0}
-.lenRow .chips{display:flex;margin:0;flex-wrap:wrap}
-.lenRow .chips button{padding:6px 14px}
-.durBox{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.875rem}
-.durBox input{width:84px;padding:7px 10px}
-.playGrid{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
-.playGrid .summary{margin-top:0}
-@container (min-width:900px){.playGrid{grid-template-columns:minmax(0,3fr) minmax(260px,2fr)}.playGrid .summary{grid-template-columns:1fr 1fr}.playGrid .summary div:first-child{grid-column:1/-1}}
+.lenRow .chips{display:flex;margin:0;flex-wrap:wrap;gap:4px}
+.lenRow .chips button{padding:4px 10px}
+.durBox{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:.8125rem}
+.durBox input{width:64px;padding:5px 8px}
 @container (max-width:560px){.tiles{grid-template-columns:1fr}}
+.grow{flex:1}
+button.small{padding:5px 11px;font-size:.75rem}
+button.link{border:0;padding:2px 0;margin-top:4px;background:none;color:var(--accent-hi);font-size:.75rem;text-decoration:underline;text-underline-offset:3px}
+button.link:hover:not(:disabled){transform:none;color:#fff}
+/* checks module */
+.card.checks{padding:2px 14px 10px}
+.chk{padding:10px 0}
+.chk + .chk{border-top:1px solid var(--line)}
+.chkHead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8125rem;font-weight:500;padding:2px 0}
+.chk .badge{font-size:.6875rem}
+.chk .warnbox{margin-top:8px}
+.chk button.small{margin-top:8px}
+.meters{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:8px}
+.ch{font-size:.625rem;font-weight:700;color:var(--muted)}
+.scale{position:relative;height:12px;font-size:.5625rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.hint.fine{font-size:.6875rem;margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 /* collapsible cards: the title bar folds the card */
 .card h2[role=button]{cursor:pointer;user-select:none;border-radius:8px;transition:margin-bottom .35s var(--ease)}
 .card h2[role=button]::after{content:"";flex:none;margin-left:auto;width:12px;height:8px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .35s var(--ease),background-color .2s}
@@ -109,30 +124,31 @@ main.foldL{--lw:58px} main.foldR{--rw:58px}
 .card.collapsed .cbody{grid-template-rows:0fr;opacity:0}
 .cinner{min-height:0;overflow:hidden;padding:3px;margin:-3px}
 
-@media (max-width:700px){header{position:relative}html{scroll-padding-top:12px}.bar{padding:12px 16px;gap:10px}.brand p,.ver{display:none}.steps{gap:2px}.step{padding:4px 8px 4px 4px;font-size:.75rem}.seg{width:100%}.card{padding:18px}.card h2 .aside{display:none}}
+@media (max-width:700px){header{position:relative}html{scroll-padding-top:12px}.bar{padding:12px 16px;gap:10px}.brand p,.ver{display:none}.steps{gap:2px}.step{padding:4px 8px 4px 4px;font-size:.75rem}.seg{width:100%}.card{padding:12px}.card h2 .aside{display:none}}
 .col{display:flex;flex-direction:column;gap:24px;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;animation:rise .7s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
-.card h2{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600;margin:0 0 14px;letter-spacing:.005em}
-.card h2 .num{font-style:normal;width:24px;height:24px;border-radius:8px;background:rgba(43,111,240,.2);color:var(--accent-hi);display:grid;place-items:center;font-size:.8125rem;font-weight:700}
-.card h2 .aside{margin-left:auto;font-size:.75rem;font-weight:500;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;animation:rise .7s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+.card h2{display:flex;align-items:center;gap:9px;font-size:.875rem;font-weight:600;margin:0 0 10px;letter-spacing:.005em}
+.card h2 .num{font-style:normal;width:20px;height:20px;border-radius:6px;background:rgba(43,111,240,.2);color:var(--accent-hi);display:grid;place-items:center;font-size:.6875rem;font-weight:700}
+.card h2 .aside{margin-left:auto;font-size:.75rem;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card:not(.collapsed) h2 .aside{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ---------- form controls ---------- */
-label{display:block;font-size:.8125rem;font-weight:600;color:var(--muted);margin:16px 0 6px}
-select,input[type=number]{width:100%;appearance:none;-webkit-appearance:none;background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:.875rem;transition:border-color .2s,background-color .2s}
-select{padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239db4d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin:0 0 4px}
+select,input[type=number]{width:100%;appearance:none;-webkit-appearance:none;background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:.8125rem;transition:border-color .2s,background-color .2s}
+select{padding-right:30px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239db4d8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
 select:hover:not(:disabled),input[type=number]:hover:not(:disabled){border-color:var(--line2)}
 select:focus,input:focus{outline:none;border-color:var(--accent)}
 select:disabled,input:disabled{opacity:.5;cursor:default}
 optgroup{background:var(--card);color:var(--muted)} option{background:var(--card);color:#fff}
-.hint{font-size:.8125rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.hint{font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.45}
 .hint a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
-.check{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;color:#fff;font-weight:400;font-size:.875rem;padding:9px 0;cursor:pointer}
+.check{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;color:#fff;font-weight:400;font-size:.8125rem;padding:6px 0;cursor:pointer}
 .check + .check{border-top:1px solid var(--line)}
-.check input{order:2;appearance:none;-webkit-appearance:none;margin:0;flex:none;width:40px;height:23px;border-radius:999px;background:var(--raise2);position:relative;cursor:pointer;transition:background .25s var(--ease)}
-.check input::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
+.check input{order:2;appearance:none;-webkit-appearance:none;margin:0;flex:none;width:32px;height:18px;border-radius:999px;background:var(--raise2);position:relative;cursor:pointer;transition:background .25s var(--ease)}
+.check input::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .3s var(--ease)}
 .check input:checked{background:var(--accent)}
-.check input:checked::after{transform:translateX(17px)}
+.check input:checked::after{transform:translateX(14px)}
 .check input:disabled{opacity:.5}
 input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;height:24px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--raise2)}
@@ -143,7 +159,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ---------- buttons ---------- */
-button{font:inherit;font-size:.875rem;font-weight:500;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);padding:9px 16px;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,transform .2s var(--ease),opacity .2s}
+button{font:inherit;font-size:.8125rem;font-weight:500;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--text);padding:6px 13px;cursor:pointer;transition:background-color .2s,border-color .2s,color .2s,transform .2s var(--ease),opacity .2s}
 button:hover:not(:disabled){border-color:#fff;transform:translateY(-1px)}
 button:active:not(:disabled){transform:translateY(0) scale(.98)}
 button:disabled{opacity:.4;cursor:default}
@@ -152,24 +168,24 @@ button.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var
 button.wide{width:100%;padding:12px 16px;font-size:.9375rem}
 button.ghost.active{background:rgba(43,111,240,.18);border-color:var(--accent);color:#fff}
 .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.chips button{padding:6px 4px;white-space:nowrap;font-size:.8125rem;border-radius:999px;border-color:var(--line)}
+.chips button{padding:4px 4px;white-space:nowrap;font-size:.75rem;border-radius:999px;border-color:var(--line)}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:var(--raise);border-radius:12px;padding:4px;isolation:isolate}
 .seg::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:9px;background:var(--accent);transition:transform .4s var(--ease)}
 .seg:has(#abRaw.on)::before{transform:translateX(100%)}
-.seg button{border:0;border-radius:9px;padding:8px 16px;color:var(--muted);font-weight:500;background:transparent}
+.seg button{border:0;border-radius:9px;padding:6px 14px;color:var(--muted);font-weight:500;background:transparent}
 .seg button:hover:not(:disabled){transform:none;color:#fff}
 .seg button.on{color:#fff;font-weight:600}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .err{color:var(--bad);font-size:.8125rem;margin-top:10px}
 .err:empty{display:none}
 
 /* ---------- video tiles ---------- */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:720px){.tiles{grid-template-columns:1fr}}
-.tile{position:relative;background:var(--tile);border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
+.tile{position:relative;background:var(--tile);border-radius:10px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line)}
 .tile video{width:100%;height:100%;object-fit:contain;display:block}
-.tag{position:absolute;left:10px;top:10px;background:rgba(7,16,32,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:500;pointer-events:none}
+.tag{position:absolute;left:10px;top:10px;background:rgba(7,16,32,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:3px 9px;border-radius:999px;font-size:.6875rem;font-weight:500;pointer-events:none}
 .tile .empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:var(--muted);font-size:.8125rem;text-align:center;padding:20px}
 .tile .empty::before{content:"";width:40px;height:40px;background:var(--raise2);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 #previewEmpty{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='13' height='12' rx='2.5'/%3E%3Cpath d='M15.5 10.5l6-3.5v10l-6-3.5'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
@@ -187,19 +203,17 @@ button.ghost.active{background:rgba(43,111,240,.18);border-color:var(--accent);c
 /* ---------- monitor + meter ---------- */
 .monitor{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:16px}
 @media (max-width:640px){.monitor{grid-template-columns:1fr}}
-.delay{display:flex;align-items:center;gap:12px;background:var(--raise);border-radius:12px;padding:6px 14px}
+.delay{display:flex;align-items:center;gap:10px;background:var(--raise);border-radius:9px;padding:2px 12px}
 .delay label{margin:0;white-space:nowrap}
 .delay input{flex:1;min-width:100px}
 .delay b{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
-.stats{margin-top:12px;font-size:.8125rem;color:var(--muted);min-height:20px;font-variant-numeric:tabular-nums}
+.stats{margin-top:8px;font-size:.75rem;color:var(--muted);min-height:20px;font-variant-numeric:tabular-nums}
 .stats:empty{min-height:0;margin:0}
 .meterWrap{margin-top:18px;background:var(--raise);border-radius:14px;padding:14px 16px}
-.meter{position:relative;height:10px;background:var(--tile);border-radius:999px;overflow:hidden}
-.meter .fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--muted);border-radius:999px;transition:background-color .15s}
-.meter .fill.loud{background:var(--accent)}
-.meter .fill.hot{background:var(--bad)}
-.meter .floor{position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:#fff;left:0;transition:left .3s var(--ease)}
-.readouts{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:12px;font-size:.8125rem;color:var(--muted);align-items:center}
+.meter{position:relative;height:8px;background:var(--tile);border-radius:999px;overflow:hidden}
+.meter .fill{position:absolute;inset:0;border-radius:999px;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#22c55e 0%,#4ade80 55%,#eab308 77%,#f97316 89%,#ef4444 95%)}
+.meter .floor{position:absolute;top:-2px;bottom:-2px;width:2px;border-radius:2px;background:#fff;left:0;transition:left .3s var(--ease)}
+.readouts{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:6px;font-size:.75rem;color:var(--muted);align-items:center}
 .readouts b{color:#fff;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--raise2);color:#fff;vertical-align:1px;transition:background-color .3s,color .3s}
 .badge.good{background:rgba(255,255,255,.12);color:#fff}
@@ -208,30 +222,30 @@ button.ghost.active{background:rgba(43,111,240,.18);border-color:var(--accent);c
 .badge.bad{background:rgba(110,168,255,.32);color:var(--bad)}
 
 /* ---------- warnings ---------- */
-.warnbox{position:relative;margin-top:14px;padding:14px 16px 14px 20px;border-radius:12px;background:rgba(43,111,240,.12);font-size:.875rem;line-height:1.55;animation:slideIn .45s var(--ease) both;overflow:hidden}
-.warnbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.warnbox{position:relative;margin-top:10px;padding:9px 12px 9px 15px;border-radius:9px;background:rgba(43,111,240,.12);font-size:.75rem;line-height:1.5;animation:slideIn .45s var(--ease) both;overflow:hidden}
+.warnbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
 .warnbox b{color:#fff}
 .warnbox[hidden]{display:none}
 .warnbox .row{margin-top:12px}
 @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 /* ---------- record ---------- */
-.recbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-button.rec{display:inline-flex;align-items:center;gap:10px;background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600;font-size:1rem;padding:13px 24px;border-radius:999px;outline:0 solid rgba(26,95,216,.45);transition:background-color .2s,outline-width .3s var(--ease),transform .2s var(--ease)}
+.recbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+button.rec{display:inline-flex;align-items:center;gap:10px;background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600;font-size:.875rem;padding:8px 18px;border-radius:999px;outline:0 solid rgba(26,95,216,.45);transition:background-color .2s,outline-width .3s var(--ease),transform .2s var(--ease)}
 button.rec:hover:not(:disabled){border-color:var(--rec);outline-width:5px}
-.recDot{width:12px;height:12px;border-radius:50%;background:#fff;transition:border-radius .3s var(--ease),transform .3s var(--ease)}
+.recDot{width:10px;height:10px;border-radius:50%;background:#fff;transition:border-radius .3s var(--ease),transform .3s var(--ease)}
 button.rec.recording{background:var(--card);border-color:var(--rec);animation:ring 1.6s ease-out infinite}
 button.rec.recording .recDot{border-radius:3px;background:var(--rec)}
 @keyframes ring{0%{outline:0 solid rgba(46,130,255,.6)}100%{outline:12px solid rgba(46,130,255,0)}}
-.progress{flex:1;min-width:160px;height:8px;background:var(--raise);border-radius:999px;overflow:hidden}
+.progress{flex:1;min-width:120px;height:6px;background:var(--raise);border-radius:999px;overflow:hidden}
 .progress div{height:100%;width:0;background:var(--rec);border-radius:999px;transition:width .5s linear}
-.timer{font-variant-numeric:tabular-nums;font-size:1.0625rem;font-weight:600;min-width:100px;text-align:right}
+.timer{font-variant-numeric:tabular-nums;font-size:.875rem;font-weight:600;min-width:84px;text-align:right}
 
 /* ---------- playback ---------- */
 #playCard:not([hidden]){animation:reveal .8s var(--ease) both}
 @keyframes reveal{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
-.player{position:relative;border-radius:14px;overflow:hidden;background:var(--tile);border:1px solid var(--line)}
-#player{width:100%;max-height:70vh;background:var(--tile);display:block}
+.player{position:relative;border-radius:10px;overflow:hidden;background:var(--tile);border:1px solid var(--line)}
+#player{width:100%;max-height:64vh;background:var(--tile);display:block}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
 .summary div{background:var(--raise);border-radius:12px;padding:12px 14px;font-size:.875rem;animation:rise .5s var(--ease) both}
 .summary div:nth-child(2){animation-delay:.05s}.summary div:nth-child(3){animation-delay:.1s}.summary div:nth-child(4){animation-delay:.15s}
@@ -240,7 +254,7 @@ button.rec.recording .recDot{border-radius:3px;background:var(--rec)}
 .summary .badge{display:table;margin-top:6px;font-size:.6875rem;white-space:nowrap}
 .summary small{display:block;color:var(--muted);font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
 
-footer{max-width:1720px;margin:0 auto;padding:4px 28px 36px;color:var(--muted);font-size:.8125rem}
+footer{max-width:1720px;margin:0 auto;padding:0 24px 24px;color:var(--muted);font-size:.75rem}
 footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -250,87 +264,78 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
 <header>
   <div class="bar">
     <div class="brand">
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#11203a"/><rect x="7" y="13" width="18" height="14" rx="3.5" fill="none" stroke="#6ea8ff" stroke-width="2.2"/><path d="M25 18l7-4v12l-7-4" fill="none" stroke="#6ea8ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 20h1.5M15 17.5v5M18 18.5v3M21 20h-.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#11203a"/><rect x="7" y="13" width="18" height="14" rx="3.5" fill="none" stroke="#6ea8ff" stroke-width="2.2"/><path d="M25 18l7-4v12l-7-4" fill="none" stroke="#6ea8ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 20h1.5M15 17.5v5M18 18.5v3M21 20h-.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
       <div><h1>Call Check</h1><p>See and hear yourself the way your call does</p></div>
     </div>
     <nav class="steps" id="steps" aria-label="Progress">
       <button class="step on" data-go="devCard"><i><span>1</span></i>Turn on</button>
-      <button class="step" data-go="condCard"><i><span>2</span></i>Pick the call</button>
-      <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
+      <button class="step" data-go="condCard"><i><span>2</span></i>Call</button>
+      <button class="step" data-go="liveCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.18.0</span>
+    <span class="ver" id="ver">v1.19.0</span>
   </div>
 </header>
 
 <main id="main">
-  <!-- ===== Settings: everything you put in ===== -->
-  <aside class="panel" id="setPanel" aria-label="Settings">
-    <button class="panelHead" aria-expanded="true">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      <span class="ptitle">Settings</span>
-    </button>
-    <div class="panelBody">
-      <section class="card" id="devCard" style="--i:0">
-        <h2><i class="num">1</i>Devices</h2>
-        <button class="primary wide" id="startBtn">Turn on camera &amp; mic</button>
-        <div class="err" id="err"></div>
-        <label for="cam">Camera</label>
-        <select id="cam"><option value="">Default camera</option></select>
-        <label for="mic">Microphone</label>
-        <select id="mic"><option value="">Default microphone</option></select>
-        <label for="spk">Playback speaker / headset</label>
-        <select id="spk"><option value="">System default</option></select>
-        <label for="res">Camera resolution</label>
-        <select id="res">
+  <div class="work" id="work">
+    <!-- Input settings: folds away by itself once the camera is on -->
+    <section class="card" id="devCard" style="--i:0">
+      <h2><i class="num">1</i>Input settings<span class="aside" id="devSummary"></span></h2>
+      <div class="err" id="err"></div>
+      <div class="devGrid">
+        <div><label for="cam">Camera</label><select id="cam"><option value="">Default camera</option></select></div>
+        <div><label for="mic">Microphone</label><select id="mic"><option value="">Default microphone</option></select></div>
+        <div><label for="spk">Speaker / headset</label><select id="spk"><option value="">System default</option></select></div>
+        <div><label for="res">Resolution</label><select id="res">
           <option value="1080" selected>1080p</option>
           <option value="720">720p</option>
           <option value="480">480p</option>
-        </select>
-        <label class="check" style="margin-top:10px"><span>Mirror my view</span><input type="checkbox" id="mirror"></label>
-        <div class="hint" style="margin-top:2px">Only flips your own preview. The other side always sees you the right way round.</div>
-      </section>
+        </select></div>
+      </div>
+      <div class="row tight">
+        <button class="primary" id="startBtn">Turn on camera &amp; mic</button>
+        <label class="check inline"><span>Mirror my view</span><input type="checkbox" id="mirror"></label>
+        <span class="hint" style="margin:0">Mirroring only flips your own preview, never what's sent.</span>
+      </div>
+    </section>
 
-      <section class="card" id="condCard" style="--i:1">
-        <h2><i class="num">2</i>The call</h2>
-        <label for="profile" style="margin-top:0">App &amp; bandwidth tier (your upload)</label>
-        <select id="profile"></select>
-        <div class="hint" id="profileHint"></div>
-        <div class="hint" id="profileFit"></div>
-        <label for="net">Network quality</label>
-        <select id="net"></select>
-        <div class="hint" id="netHint"></div>
-      </section>
+    <!-- The call being emulated: app, tier, network and that app's audio processing together -->
+    <section class="card" id="condCard" style="--i:1">
+      <h2><i class="num">2</i>Call</h2>
+      <div class="callRow">
+        <div class="tabs" id="appTabs" role="tablist" aria-label="App"></div>
+        <div class="callField"><label for="profile">Tier (your upload) <span id="profileFit"></span></label><select id="profile"></select></div>
+        <div class="callField"><label for="net">Network</label><select id="net"></select></div>
+      </div>
+      <div class="hint" id="profileHint"></div>
+      <div class="hint" id="netHint"></div>
+      <div class="procRow">
+        <span class="procLabel">Audio processing</span>
+        <label class="check inline"><span>Noise suppression</span><input type="checkbox" id="ns" checked></label>
+        <label class="check inline"><span>Echo cancellation</span><input type="checkbox" id="ec" checked></label>
+        <label class="check inline"><span>Auto gain</span><input type="checkbox" id="agc" checked></label>
+      </div>
+      <div class="hint" id="procHint"></div>
+    </section>
 
-      <section class="card" id="procCard" style="--i:2">
-        <h2>Audio processing</h2>
-        <div class="hint" style="margin:-6px 0 4px">Stands in for the app's own.</div>
-        <label class="check"><span>Noise suppression</span><input type="checkbox" id="ns" checked></label>
-        <label class="check"><span>Echo cancellation</span><input type="checkbox" id="ec" checked></label>
-        <label class="check"><span>Auto gain control</span><input type="checkbox" id="agc" checked></label>
-        <div class="hint" id="procHint"></div>
-      </section>
-    </div>
-  </aside>
-
-  <!-- ===== Live view & recording ===== -->
-  <div class="work" id="work">
-    <section class="card" id="liveCard" style="--i:1">
-      <h2>Live view</h2>
+    <!-- Live view with monitor and record controls underneath -->
+    <section class="card" id="liveCard" style="--i:2">
+      <h2><i class="num">3</i>Live view &amp; record</h2>
       <div class="tiles">
         <div class="tile"><video id="preview" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">Your camera</span><span class="recLight" hidden>REC</span>
           <div class="empty" id="previewEmpty">Camera is off<button class="primary" id="startBtn2">Turn on camera &amp; mic</button></div></div>
         <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
-      <div class="monitor">
-        <button class="ghost" id="monBtn" disabled>▶ Live monitor (hear &amp; see yourself)</button>
+      <div class="controls">
+        <button class="ghost" id="monBtn" disabled>▶ Live monitor</button>
         <div class="delay">
           <label for="delay">Delay</label>
           <input type="range" id="delay" min="0" max="4" step="0.25" value="1">
           <b id="delayVal">1.00 s</b>
         </div>
+        <span class="hint" style="margin:0">Wear headphones for the monitor.</span>
       </div>
-      <div class="hint">Plays you back continuously through the selected tier. <b>Wear headphones</b>: through speakers, your delayed voice feeds back into the mic.</div>
       <div class="stats" id="monStats"></div>
       <div class="warnbox" id="fbWarn" role="alert" hidden>
         <b>Feedback detected.</b> Sound from your headphones or speakers is reaching the microphone and looping back
@@ -341,16 +346,12 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
           <button id="fbKeep">Keep monitoring</button>
         </div>
       </div>
-    </section>
-
-    <section class="card" id="recCard" style="--i:2">
-      <h2><i class="num">3</i>Record a test</h2>
-      <div class="lenRow">
-        <label for="dur">Length</label>
-        <div class="chips" id="durChips"></div>
-        <div class="durBox"><input type="number" id="dur" min="5" max="600" step="5" value="30"><span>s</span></div>
-      </div>
       <div class="recbar">
+        <div class="lenRow">
+          <label for="dur">Length</label>
+          <div class="chips" id="durChips"></div>
+          <div class="durBox"><input type="number" id="dur" min="5" max="600" step="5" value="30"><span>s</span></div>
+        </div>
         <button class="rec" id="recBtn" disabled><span class="recDot"></span><span id="recLabel">Record test</span></button>
         <span class="recLight" hidden>REC</span>
         <div class="progress"><div id="prog"></div></div>
@@ -359,84 +360,75 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <div class="stats" id="stats"></div>
     </section>
 
+    <!-- Watch back: just the clip -->
     <section class="card" id="playCard" hidden>
       <h2><i class="num">4</i>Watch back</h2>
-      <div class="playGrid">
-        <div>
-          <div class="player">
-            <video id="player" controls playsinline></video>
-            <span class="tag" id="playTag">What they see &amp; hear</span>
-          </div>
-          <div class="stats" id="playInfo"></div>
-          <div class="row">
-            <div class="seg">
-              <button id="abRemote" class="on">What they see &amp; hear</button>
-              <button id="abRaw">Your original input</button>
-            </div>
-          </div>
-          <div class="row">
-            <button id="dlRemote">Download (what they see)</button>
-            <button id="dlRaw">Download (original)</button>
-          </div>
-        </div>
-        <div>
-          <div class="summary" id="summary"></div>
-          <div id="sumWarn"></div>
-          <div id="sumNetWarn"></div>
-        </div>
+      <div class="player">
+        <video id="player" controls playsinline></video>
+        <span class="tag" id="playTag">What they see &amp; hear</span>
       </div>
+      <div class="stats" id="playInfo"></div>
+      <div class="row">
+        <div class="seg">
+          <button id="abRemote" class="on">What they see &amp; hear</button>
+          <button id="abRaw">Your original input</button>
+        </div>
+        <span class="grow"></span>
+        <button class="small" id="dlRemote">Download what they see</button>
+        <button class="small" id="dlRaw">Download original</button>
+      </div>
+      <div id="sumWarn"></div>
+      <div id="sumNetWarn"></div>
     </section>
   </div>
 
-  <!-- ===== Status: how you're coming across ===== -->
-  <aside class="panel" id="statPanel" aria-label="Status">
+  <!-- Checks: one module for how you're coming across -->
+  <aside class="panel" id="statPanel" aria-label="Checks">
     <button class="panelHead" aria-expanded="true">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-      <span class="ptitle">Status</span>
+      <span class="ptitle">Checks</span>
       <span class="badge" id="statusCount">–</span>
     </button>
     <div class="panelBody">
-      <section class="card" id="lookCard" style="--i:1">
-        <h2>Camera</h2>
-        <div class="kv"><span>Lighting</span><span class="badge" id="lightBadge">–</span></div>
-        <div class="kv"><span>Framing</span><span class="badge" id="frameBadge">–</span></div>
-        <div class="hint" id="lookStatus"></div>
-        <div class="hint">Read from your camera twice a second; the blue box shows where your face was found.</div>
-        <div id="lookWarn"></div>
-      </section>
-
-      <section class="card" id="micCard" style="--i:2">
-        <h2>Microphone</h2>
-        <div class="meter"><div class="fill" id="meterFill"></div><div class="floor" id="meterFloor" title="Background noise level"></div></div>
-        <div class="readouts">
-          <span>Level <b id="lvl">–</b></span>
-          <span>Background <b id="floor">–</b></span>
+      <section class="card checks" id="checkCard">
+        <div class="chk" id="chkLook">
+          <div class="chkHead"><span>Lighting</span><span class="badge" id="lightBadge">–</span></div>
+          <div class="chkHead"><span>Framing</span><span class="badge" id="frameBadge">–</span></div>
+          <div class="hint" id="lookStatus"></div>
+          <div id="lookWarn"></div>
         </div>
-        <div style="margin-top:10px"><span class="badge" id="floorBadge">–</span></div>
-        <div class="hint">Stay quiet for a few seconds to read your background noise; the white marker shows it.</div>
-        <div id="micWarn"></div>
-      </section>
 
-      <section class="card" id="netCard" style="--i:3">
-        <h2>Connection</h2>
-        <div class="kv" style="padding-top:0"><span>For the call you picked</span><span class="badge" id="netBadge">Testing…</span></div>
-        <div class="summary" id="speedOut" style="grid-template-columns:1fr 1fr;margin-top:0"></div>
-        <div id="speedFit"></div>
-        <div class="row"><button class="ghost" id="speedBtn">Test again</button></div>
-        <div class="hint">Runs by itself when the page opens, against Cloudflare's speed test servers (speed.cloudflare.com), so test data goes there; nothing you record does.
-          Latency and jitter are measured over the web, not the call apps' own media servers, so treat them as a guide.</div>
-      </section>
-
-      <section class="card" id="echoCard" style="--i:4">
-        <h2>Speaker echo</h2>
-        <div class="hint" style="margin-top:0">For calls without headphones. Plays short beeps through your speaker and listens with your mic, as a call would.
-          Use your usual call volume and stay quiet for about 6 seconds.</div>
-        <div class="row">
-          <button class="ghost" id="echoBtn" disabled>Run echo test</button>
-          <span class="badge" id="echoBadge">–</span>
+        <div class="chk" id="chkMic">
+          <div class="chkHead"><span>Microphone</span><span class="badge" id="floorBadge">–</span></div>
+          <div class="meters">
+            <span class="ch">L</span><div class="meter"><div class="fill" id="meterFillL"></div><div class="floor" id="meterFloorL" title="Background noise level"></div></div>
+            <span class="ch">R</span><div class="meter"><div class="fill" id="meterFillR"></div><div class="floor" id="meterFloorR" title="Background noise level"></div></div>
+            <span></span><div class="scale"><span style="left:25%">-60</span><span style="left:50%">-40</span><span style="left:75%">-20</span><span style="left:100%;transform:translateX(-100%)">0</span></div>
+          </div>
+          <div class="readouts">
+            <span>Level <b id="lvl">–</b></span>
+            <span>Background <b id="floor">–</b></span>
+            <span id="chanNote"></span>
+          </div>
+          <div id="micWarn"></div>
         </div>
-        <div class="stats" id="echoStats"></div>
-        <div id="echoWarn"></div>
+
+        <div class="chk" id="chkNet">
+          <div class="chkHead"><span>Connection</span><span class="badge" id="netBadge">Testing…</span></div>
+          <div class="readouts" id="speedOut"></div>
+          <div id="speedFit"></div>
+          <button class="link" id="speedBtn">Test again</button>
+        </div>
+
+        <div class="chk" id="chkEcho">
+          <div class="chkHead"><span>Speaker echo</span><span class="badge" id="echoBadge">–</span></div>
+          <div class="hint" style="margin-top:2px">Without headphones: plays beeps through your speaker and listens for them. Stay quiet ~6 s.</div>
+          <button class="ghost small" id="echoBtn" disabled>Run echo test</button>
+          <div class="stats" id="echoStats"></div>
+          <div id="echoWarn"></div>
+        </div>
+        <div class="hint fine">Lighting and framing are read from your camera twice a second. The connection test runs by itself against
+          speed.cloudflare.com (test data only; nothing you record leaves your browser) and measures over the web, not the apps' own servers.</div>
       </section>
     </div>
   </aside>
@@ -498,14 +490,15 @@ let urls = { remote: null, raw: null }, blobs = { remote: null, raw: null }, ext
 
 // ---------- collapsible cards ----------
 // Each card's title bar folds it away; folded cards are remembered between visits.
-const folded = new Set(JSON.parse(localStorage.getItem('callcheck.folded') || '[]'));
+const folded = new Set(JSON.parse(localStorage.getItem('callcheck.folded') || '[]')); folded.delete('devCard');
 function setFolded(card, on) {
   card.classList.toggle('collapsed', on);
   card.querySelector('h2').setAttribute('aria-expanded', String(!on));
-  if (card.id) { on ? folded.add(card.id) : folded.delete(card.id); localStorage.setItem('callcheck.folded', JSON.stringify([...folded])); }
+  if (card.id && card.id !== 'devCard') { on ? folded.add(card.id) : folded.delete(card.id); localStorage.setItem('callcheck.folded', JSON.stringify([...folded])); }
 }
 document.querySelectorAll('.card').forEach(card => {
   const h = card.querySelector('h2');
+  if (!h) return;
   const body = document.createElement('div'), inner = document.createElement('div');
   body.className = 'cbody'; inner.className = 'cinner';
   while (h.nextSibling) inner.append(h.nextSibling);
@@ -547,12 +540,24 @@ $('steps').onclick = e => {
   card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 // ---------- setup ----------
-for (const [k, p] of Object.entries(PROFILES)) {
-  let g = [...$('profile').children].find(o => o.label === p.group);
-  if (!g) { g = document.createElement('optgroup'); g.label = p.group; $('profile').append(g); }
-  g.append(new Option(p.name, k));
+// App tabs: pick the app being emulated, then one of that app's published tiers.
+const APP_TABS = { 'Microsoft Teams': 'Teams', 'Zoom': 'Zoom', 'Cisco Webex': 'Webex', 'Situations': 'Phone' };
+const lastTier = { 'Microsoft Teams': 'rec1' };       // remembers the tier picked for each app
+function setApp(group, key) {
+  const sel = $('profile');
+  sel.innerHTML = '';
+  for (const [k, p] of Object.entries(PROFILES)) if (p.group === group) sel.add(new Option(p.name, k));
+  sel.value = key && PROFILES[key]?.group === group ? key : lastTier[group] ?? sel.options[0].value;
+  [...$('appTabs').children].forEach(b => { const on = b.dataset.group === group; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
 }
-$('profile').value = 'rec1';
+for (const [g, label] of Object.entries(APP_TABS)) {
+  const b = Object.assign(document.createElement('button'), { textContent: label });
+  b.dataset.group = g; b.setAttribute('role', 'tab');
+  b.onclick = () => { if (PROFILES[$('profile').value].group === g) return; setApp(g); $('profile').dispatchEvent(new Event('change')); };
+  $('appTabs').append(b);
+}
+setApp('Microsoft Teams', 'rec1');
+$('profile').addEventListener('change', () => { lastTier[PROFILES[$('profile').value].group] = $('profile').value; });
 const showHint = () => {
   const p = PROFILES[$('profile').value];
   const video = p.noVideo ? 'No video' : `${p.videoKbps.toLocaleString()} kbps video`;
@@ -562,7 +567,7 @@ const showHint = () => {
   const proc = PROC[p.group];
   $('procHint').innerHTML = `${proc.text} ` +
     (proc.src ? `<a href="${proc.src}" target="_blank" rel="noopener">Source</a> ` : '') +
-    '<span style="display:block;margin-top:8px">Turn noise suppression off to hear what your room really sounds like.</span>';
+'';
 };
 $('profile').onchange = showHint; showHint();
 
@@ -596,6 +601,7 @@ function constraints() {
     audio: {
       deviceId: mic ? { exact: mic } : undefined,
       noiseSuppression: $('ns').checked, echoCancellation: $('ec').checked, autoGainControl: $('agc').checked,
+      channelCount: { ideal: 2 },
     },
   };
 }
@@ -620,10 +626,12 @@ async function openDevices() {
   $('startBtn').textContent = 'Restart devices';
   $('startBtn').classList.remove('primary');
   setStep(2);
+  if (!devFoldedOnce) { devFoldedOnce = true; setFolded($('devCard'), true); }
   $('recBtn').disabled = false;
   $('monBtn').disabled = false;
   $('echoBtn').disabled = false;
   await listDevices();
+  showDevSummary();
   startMeter(localStream);
   startLook();
   if (wasMonitoring) startMonitor();
@@ -645,6 +653,8 @@ async function listDevices() {
   if (!$('spk').disabled) fill($('spk'), 'audiooutput', 'System default');
 }
 navigator.mediaDevices.addEventListener('devicechange', () => localStream && listDevices());
+let devFoldedOnce = false;
+const showDevSummary = () => { $('devSummary').textContent = [$('cam'), $('mic')].map(s => s.selectedOptions[0]?.text).filter(Boolean).join(' · '); };
 
 $('startBtn').onclick = openDevices;
 $('startBtn2').onclick = openDevices;
@@ -669,8 +679,15 @@ function startMeter(stream) {
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = 2048;
   meterSrc.connect(analyser);
+  const chans = stream.getAudioTracks()[0].getSettings().channelCount || 1;
+  const split = audioCtx.createChannelSplitter(2);
+  meterSrc.connect(split);
+  const chAn = [0, 1].map(i => { const a = audioCtx.createAnalyser(); a.fftSize = 1024; split.connect(a, i); return a; });
+  const chBuf = new Float32Array(1024);
+  const levelOf = a => { a.getFloatTimeDomainData(chBuf); let q = 0; for (const v of chBuf) q += v * v; const r = Math.sqrt(q / chBuf.length); return r > 0 ? Math.max(-100, 20 * Math.log10(r)) : -100; };
+  $('chanNote').textContent = chans < 2 ? 'Mono mic (same on L and R)' : 'Stereo mic';
   const buf = new Float32Array(analyser.fftSize);
-  let smooth = -100, lastText = 0;
+  let smooth = -100, lastText = 0, chSmooth = [-100, -100];
   levelHist = [];
   cancelAnimationFrame(meterRAF);
   const tick = () => {
@@ -685,13 +702,14 @@ function startMeter(stream) {
     while (levelHist.length && now - levelHist[0].t > 6000) levelHist.shift();
     if (recDbs) recDbs.push(db);
     smooth = db > smooth ? db : smooth * 0.9 + db * 0.1;          // fast attack, slow release
-    const mf = $('meterFill');
-    mf.style.transform = `scaleX(${dbToPct(smooth) / 100})`;          // transform, not width: no layout work per frame
-    mf.className = 'fill' + (smooth > -6 ? ' hot' : smooth > -18 ? ' loud' : '');
+    const chDb = [levelOf(chAn[0]), chans < 2 ? null : levelOf(chAn[1])];
+    chSmooth = chSmooth.map((s, i) => { const d = chDb[i] ?? chDb[0]; return d > s ? d : s * 0.9 + d * 0.1; });   // fast attack, slow release
+    $('meterFillL').style.clipPath = `inset(0 ${100 - dbToPct(chSmooth[0])}% 0 0)`;   // clip-path, not width: no layout work per frame
+    $('meterFillR').style.clipPath = `inset(0 ${100 - dbToPct(chSmooth[1])}% 0 0)`;
     if (now - lastText > 250) {
       lastText = now;
       const floor = percentile(levelHist.map(h => h.db), 0.1);
-      $('meterFloor').style.left = dbToPct(floor) + '%';
+      $('meterFloorL').style.left = $('meterFloorR').style.left = dbToPct(floor) + '%';
       $('lvl').textContent = `${smooth.toFixed(0)} dBFS`;
       $('floor').textContent = `${floor.toFixed(0)} dBFS`;
       setBadge($('floorBadge'), rateNoiseFloor(floor));
@@ -983,12 +1001,13 @@ const SPEED = {
   ],
   goodRttMs: 500, goodJitterMs: 30,
 };
-let speedRun = null, speedResult = null, echoRunning = false, echoStop = false;
+let speedRun = null, speedBusy = false, speedResult = null, echoRunning = false, echoStop = false;
 
 async function runSpeedTest() {
-  if (speedRun) return;
+  if (speedBusy) return;
+  speedBusy = true;   // set before the library loads, so the badge says "Testing…" from the start
   const btn = $('speedBtn');
-  btn.disabled = true; btn.textContent = 'Testing… (up to a minute)'; setTimeout(showFit);
+  btn.disabled = true; btn.textContent = 'Testing… (up to a minute)'; showFit();
   $('speedOut').replaceChildren(); $('speedFit').replaceChildren();
   try {
     const { default: SpeedTest } = await import(SPEED.lib);
@@ -1007,7 +1026,7 @@ async function runSpeedTest() {
   } catch (e) {
     $('speedFit').replaceChildren(warnBox('Couldn\'t run the connection test.', `${e.message || e}. A firewall or ad blocker may be blocking speed.cloudflare.com.`));
   } finally {
-    speedRun = null;
+    speedRun = null; speedBusy = false;
     btn.disabled = false; btn.textContent = 'Test again';
     showFit();
   }
@@ -1015,39 +1034,11 @@ async function runSpeedTest() {
 
 function showSpeed(r, partial) {
   const mbps = bps => bps ? `${(bps / 1e6).toFixed(bps < 1e7 ? 1 : 0)} Mbps` : '…';
-  const ms = v => v != null && isFinite(v) ? `${Math.round(v)} ms` : '…';
-  const cell = (t, v, cls = '') => `<div><small>${t}</small><span class="${cls}">${v}</span></div>`;
+  const ms = v => v != null && isFinite(v) && v > 0 ? `${Math.round(v)} ms` : '…';
   const up = r.getUploadBandwidth?.(), down = r.getDownloadBandwidth?.();
-  const rtt = r.getUnloadedLatency?.(), jit = r.getUnloadedJitter?.(), upJit = r.getUpLoadedJitter?.();
-  $('speedOut').innerHTML = cell('Upload', mbps(up)) + cell('Download', mbps(down)) +
-    cell('Round trip', ms(rtt)) + cell('Jitter (idle / uploading)', `${ms(jit)} / ${ms(upJit)}`);
-  if (partial || !up) return;
-
-  // Highest tier per app whose published upload (video + audio) fits in the measured upload.
-  const need = p => (p.videoKbps + (p.audioKbps || 0)) * 1000;
-  const groups = {};
-  for (const [k, p] of Object.entries(PROFILES)) if (!p.noVideo) (groups[p.group] ??= []).push([k, p]);
-  const fits = Object.entries(groups).map(([g, list]) => {
-    const ok = list.filter(([, p]) => need(p) <= up).sort((a, b) => need(b[1]) - need(a[1]))[0];
-    return { g, key: ok?.[0], name: ok?.[1].name };
-  });
-  const box = document.createElement('div'); box.className = 'summary'; box.style.gridTemplateColumns = '1fr';
-  box.innerHTML = fits.map(f => `<div><small>${f.g}</small><span>${f.name ?? 'Below the lowest tier'}</span></div>`).join('');
-  const head = Object.assign(document.createElement('label'), { textContent: 'Best tier your upload supports' });
-  const items = [head, box];
-  const teams = fits.find(f => f.g === 'Microsoft Teams');
-  if (teams?.key) {
-    const row = document.createElement('div'); row.className = 'row';
-    const b = document.createElement('button'); b.className = 'primary'; b.textContent = `Use ${teams.name}`;
-    b.onclick = () => { $('profile').value = teams.key; $('profile').dispatchEvent(new Event('change')); };
-    row.append(b); items.push(row);
-  }
-  const worstJit = Math.max(jit ?? 0, upJit ?? 0);
-  if (rtt > SPEED.goodRttMs) items.push(warnBox('Slow round trip.', `${Math.round(rtt)} ms is over Microsoft's 500 ms limit for a good call: expect people to talk over each other.`));
-  if (worstJit > SPEED.goodJitterMs) items.push(warnBox('Unsteady connection.', `Jitter reached ${Math.round(worstJit)} ms${upJit > (jit ?? 0) ? ' while uploading' : ''}, over Microsoft's 30 ms limit for a good call. ` +
-    'Try the "Teams poor line" network setting to hear what that does to you; a wired connection or moving closer to the Wi-Fi router usually helps.'));
-  if (!teams?.key) items.push(warnBox('Upload too slow for Teams video.', `Teams needs at least 160 kbps up for video and audio; you measured ${mbps(up)}.`));
-  $('speedFit').replaceChildren(...items);
+  const rtt = r.getUnloadedLatency?.(), jit = Math.max(r.getUnloadedJitter?.() ?? 0, r.getUpLoadedJitter?.() ?? 0);
+  $('speedOut').innerHTML = `<span>Up <b>${mbps(up)}</b></span><span>Down <b>${mbps(down)}</b></span>` +
+    `<span>Round trip <b>${ms(rtt)}</b></span><span>Jitter <b>${ms(jit)}</b></span>`;
 }
 $('speedBtn').onclick = runSpeedTest;
 // The measured figures, or null while the test hasn't finished (or couldn't run).
@@ -1068,7 +1059,7 @@ function connVerdict(prof) {
   const label = !fits ? 'Too slow for this tier' : n.rtt > SPEED.goodRttMs ? 'Slow round trip' : n.jit > SPEED.goodJitterMs ? 'Unsteady' : 'Good for this call';
   const warns = [];
   if (!fits) warns.push(warnBox('Your connection can\'t carry this tier.', `You measured ${mbpsTxt(n.up)} up; ${prof.name} needs ` +
-    `${mbpsTxt(tierNeed(prof))}. On a real call the app would drop to lower quality than this recording shows.`));
+    `${mbpsTxt(tierNeed(prof))}. On a real call the app would drop to lower quality than this test shows.`));
   if (n.rtt > SPEED.goodRttMs) warns.push(warnBox('Slow round trip.', `${Math.round(n.rtt)} ms is over Microsoft's 500 ms limit for a good call: expect people to talk over each other.`));
   if (n.jit > SPEED.goodJitterMs) warns.push(warnBox('Unsteady connection.', `Jitter reached ${Math.round(n.jit)} ms, over Microsoft's 30 ms limit for a good call. ` +
     'Choose the "Teams poor line" network setting to hear what that does to you.'));
@@ -1077,27 +1068,24 @@ function connVerdict(prof) {
 let recProf = null;   // the tier of the last recording, so its summary can be filled in once the test finishes
 function showConnInSummary() {
   if (!recProf || $('playCard').hidden) return;
-  const v = connVerdict(recProf);
-  $('sumNet').innerHTML = `<small>Your connection</small><span>${v ? `${mbpsTxt(v.n.up)} up · ${Math.round(v.n.rtt)} ms` +
-    ` <span class="badge ${v.level}">${v.label}</span>` : speedRun ? 'Still measuring…' : 'Not measured'}</span>`;
-  $('sumNetWarn').replaceChildren(...(v?.warns ?? []));
+  $('sumNetWarn').replaceChildren(...(connVerdict(recProf)?.warns ?? []));
 }
 function showFit() {
   const v0 = connVerdict(PROFILES[$('profile').value]);
   $('netBadge').className = 'badge ' + (v0 ? v0.level : '');
-  $('netBadge').textContent = v0 ? v0.label : speedRun ? 'Testing…' : 'Not measured';
+  $('netBadge').textContent = v0 ? v0.label : speedBusy ? 'Testing…' : 'Not measured';
+  if (v0) $('speedFit').replaceChildren(...v0.warns);
   showConnInSummary();
   const p = PROFILES[$('profile').value], n = speedNums();
-  $('profileFit').innerHTML = !n ? (speedRun ? 'Checking whether your upload can carry this…' : '')
-    : n.up >= tierNeed(p) ? `<span class="badge good">Your upload (${mbpsTxt(n.up)}) carries this</span>`
-    : `<span class="badge bad">Your upload (${mbpsTxt(n.up)}) is below this tier's ${mbpsTxt(tierNeed(p))}</span>`;
+  $('profileFit').innerHTML = !n ? '' : n.up >= tierNeed(p) ? `<span class="badge good">${mbpsTxt(n.up)} up: fits</span>`
+    : `<span class="badge bad">${mbpsTxt(n.up)} up: needs ${mbpsTxt(tierNeed(p))}</span>`;
 }
 $('profile').addEventListener('change', showFit);
 setTimeout(runSpeedTest, 800);
 // Status header: count what needs fixing across the status cards.
 setInterval(() => {
   const body = $('statPanel').querySelector('.panelBody');
-  const cards = [...body.querySelectorAll('.card')];
+  const cards = [...body.querySelectorAll('.chk')];
   const n = cards.filter(c => c.querySelector('.badge.warn, .badge.bad, .warnbox:not([hidden])')).length;
   const any = body.querySelectorAll('.badge.good').length;
   const b = $('statusCount');
@@ -1159,14 +1147,6 @@ function showNetHint() {
 }
 $('net').onchange = showNetHint; showNetHint();
 
-// What the recording actually got, measured on the audio packets.
-function netSummary() {
-  const n = curNet(), a = netStats.audio;
-  if (!n.lossPct && !n.jitterMs) return n.name;
-  const loss = a.n ? (a.dropped / a.n * 100).toFixed(1) : '–';
-  const jit = a.jN ? Math.round(a.jSum / a.jN) : '–';   // the RFC 3550 running figure, averaged over the clip
-  return `${n.name.split(':')[0]} · measured ${loss}% audio loss, ${jit} ms jitter`;
-}
 
 // Measured on the impaired stream, to report what was actually simulated (RFC 3550 inter-arrival jitter).
 let netStats = null;
@@ -1436,6 +1416,7 @@ function setRecLight(on) {
 function lockUi(on) {
   recording = on;
   ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn', 'echoBtn'].forEach(id => $(id).disabled = on);
+  [...$('appTabs').children].forEach(b => b.disabled = on);
   if (canImpair) $('net').disabled = on;
   [...$('durChips').children].forEach(b => b.disabled = on);
   $('recLabel').textContent = on ? 'Stop' : 'Record test';
@@ -1538,8 +1519,7 @@ function updatePlayInfo() {
   $('playTag').textContent = what;
   const pic = p.videoWidth ? `${p.videoWidth}×${p.videoHeight}` : (p.readyState ? 'audio only' : 'loading…');
   const err = p.error ? `Playback error: ${p.error.message || 'code ' + p.error.code}` : b.size === 0 ? 'This recording is empty' : '';
-  $('playInfo').innerHTML = `Now playing: <b>${what}</b> · ${pic} · ${(b.size / 1048576).toFixed(1)} MB ${b.type.split(';')[0]}` +
-    (err ? ` · <span style="color:var(--bad)">${err}</span>` : '');
+  $('playInfo').innerHTML = err ? `<span style="color:var(--bad)">${err}</span>` : '';
 }
 ['loadedmetadata', 'resize', 'error', 'emptied', 'playing'].forEach(e => $('player').addEventListener(e, updatePlayInfo));
 
@@ -1560,17 +1540,6 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   const last = samples.filter(s => s.w).at(-1);
   const floor = percentile(dbs, 0.1), voice = percentile(dbs, 0.95), rating = rateNoiseFloor(floor);
   const snr = voice - floor;
-  const cell = (t, v, cls = '') => `<div><small>${t}</small><span class="${cls}">${v}</span></div>`;
-  $('summary').innerHTML =
-    cell('Preset', prof.name) +
-    cell('Network', netSummary()) +
-    (last ? cell('Video they got', `${last.w}×${last.h} @ ${Math.round(avg('fps') || 0)} fps`) : cell('Video', 'Audio only')) +
-    cell('Avg video bitrate', avg('vKbps') != null ? `${Math.round(avg('vKbps'))} kbps` : '–') +
-    cell('Avg audio bitrate', avg('aKbps') != null ? `${Math.round(avg('aKbps'))} kbps` : '–') +
-    cell('Background noise', `${floor.toFixed(0)} dBFS ${rating.label ? `<span class="badge ${rating.level}">${rating.label}</span>` : ''}`) +
-    (lastLook ? cell('Lighting', `<span class="badge ${lastLook.light.level}">${lastLook.light.label}</span>`) + cell('Framing', `<span class="badge ${lastLook.frame.level}">${lastLook.frame.label}</span>`) : '') +
-    cell('Voice vs. background', `${snr.toFixed(0)} dB ${snr >= 30 ? '(clear)' : snr >= 20 ? '(OK)' : '(voice gets lost)'}`) +
-    '<div id="sumNet"></div>';
 
   // Problems found during this recording, in plain words. Nothing is shown when all is well.
   const warns = [];
