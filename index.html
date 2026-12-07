@@ -70,7 +70,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 <header>
   <h1>Call Check</h1>
   <p>Record a short clip and hear/see yourself the way people on a Teams or Zoom call do.</p>
-  <span class="hint" id="ver" style="margin-left:auto">v1.8.0</span>
+  <span class="hint" id="ver" style="margin-left:auto">v1.9.0</span>
 </header>
 
 <main>
@@ -98,6 +98,9 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
       <label for="profile">App &amp; bandwidth tier (your upload)</label>
       <select id="profile"></select>
       <div class="hint" id="profileHint"></div>
+      <label for="net">Network quality</label>
+      <select id="net"></select>
+      <div class="hint" id="netHint"></div>
       <label>Audio processing (what call apps apply)</label>
       <div class="check"><input type="checkbox" id="ns" checked><span>Noise suppression</span></div>
       <div class="check"><input type="checkbox" id="ec" checked><span>Echo cancellation</span></div>
@@ -434,14 +437,106 @@ function buildSendStream(stream, prof) {
   };
 }
 
+// ---------- network impairment (packet loss + jitter) ----------
+// Levels are Microsoft's published Teams thresholds:
+//   "good": jitter < 30 ms, packet loss < 5%   (Real-Time Analytics)
+//   "poor": jitter > 30 ms, packet loss > 10%  (Call Quality Dashboard audio classifier)
+// Applied on the receiving side, between the network and the decoder, so the browser's own jitter buffer
+// and loss concealment react as they would on a real call. Audio: whole 20 ms packets are dropped at random
+// and every packet is delayed by a random amount (in order, like a real queue). Video: delay only, because
+// how Teams repairs lost video packets (retransmission / FEC) isn't published.
+const NET_SRC = {
+  good: 'https://learn.microsoft.com/en-us/microsoftteams/use-real-time-telemetry-to-troubleshoot-poor-meeting-quality',
+  poor: 'https://learn.microsoft.com/en-us/microsoftteams/stream-classification-in-call-quality-dashboard',
+};
+const NETS = {
+  clean: { name: 'Clean network', lossPct: 0, jitterMs: 0,
+           hint: 'No packet loss or jitter: the bandwidth limit above is the only impairment.' },
+  good:  { name: 'Teams "good" limit: 5% loss, 30 ms jitter', lossPct: 5, jitterMs: 30, src: NET_SRC.good,
+           hint: 'The edge of what Microsoft counts as good: jitter under 30 ms, packet loss under 5%.' },
+  poor:  { name: 'Teams "poor" line: 10% loss, 30 ms jitter', lossPct: 10, jitterMs: 30, src: NET_SRC.poor,
+           hint: 'Where Microsoft starts classing call audio as poor: jitter over 30 ms or packet loss over 10%.' },
+};
+const canImpair = typeof RTCRtpReceiver !== 'undefined' && 'createEncodedStreams' in RTCRtpReceiver.prototype;
+for (const [k, n] of Object.entries(NETS)) $('net').add(new Option(n.name, k));
+const curNet = () => NETS[$('net').value] || NETS.clean;
+function showNetHint() {
+  const n = curNet();
+  if (!canImpair) { $('net').disabled = true; $('netHint').textContent = 'Network simulation needs Edge or Chrome.'; return; }
+  $('netHint').innerHTML = n.hint + (n.lossPct ? ' Audio loses packets; video gets the jitter only (how Teams repairs lost video isn\'t published).' : '') +
+    (n.src ? ` <a href="${n.src}" target="_blank" rel="noopener" style="color:var(--accent)">Source</a>` : '');
+}
+$('net').onchange = showNetHint; showNetHint();
+
+// What the recording actually got, measured on the audio packets.
+function netSummary() {
+  const n = curNet(), a = netStats.audio;
+  if (!n.lossPct && !n.jitterMs) return n.name;
+  const loss = a.n ? (a.dropped / a.n * 100).toFixed(1) : '–';
+  const jit = a.jN ? Math.round(a.jSum / a.jN) : '–';   // the RFC 3550 running figure, averaged over the clip
+  return `${n.name.split(':')[0]} · measured ${loss}% audio loss, ${jit} ms jitter`;
+}
+
+// Measured on the impaired stream, to report what was actually simulated (RFC 3550 inter-arrival jitter).
+let netStats = null;
+function resetNetStats() { netStats = { audio: { n: 0, dropped: 0, jitter: 0, jSum: 0, jN: 0, last: null } }; }
+resetNetStats();
+
+// Each packet gets its own extra delay, uniform on 0..3J: two independent such delays differ by J on average,
+// which is what the RFC 3550 jitter figure measures. Measured at a 30 ms setting: 29-30 ms in Chrome,
+// 33-34 ms in Edge (its loopback adds a little of its own); the summary reports the measured figure. Audio packets can therefore arrive out of order, as they
+// sometimes do on real networks; the receiver's jitter buffer sorts them by sequence number. (Forcing order
+// instead makes packets bunch up and caps measured jitter near the 20 ms packet spacing.) Video frames keep
+// their order, since a frame decoded out of order would be discarded rather than resequenced.
+//
+// Loss hits the exact rate: one packet chosen at random in each block of 100/loss% packets (1 in 10 for 10%),
+// so a short clip isn't luckier or unluckier than the label says, while the drops still fall at random spots.
+function impairReceiver(receiver, kind) {
+  const { readable, writable } = receiver.createEncodedStreams();
+  let releaseAt = 0, blockPos = 0, dropAt = -1;
+  const transform = new TransformStream({
+    transform(frame, controller) {
+      const net = curNet(), now = performance.now(), s = kind === 'audio' ? netStats.audio : null;
+      if (s) {
+        s.n++;
+        if (net.lossPct) {
+          const block = Math.round(100 / net.lossPct);
+          if (blockPos === 0) dropAt = Math.floor(Math.random() * block);
+          const drop = blockPos === dropAt;
+          blockPos = (blockPos + 1) % block;
+          if (drop) { s.dropped++; return; }
+        }
+      }
+      const delay = net.jitterMs ? Math.random() * net.jitterMs * 3 : 0;
+      releaseAt = s ? now + delay : Math.max(releaseAt, now + delay);
+      const release = () => {
+        if (s) {
+          const arrive = performance.now(), rtp = (frame.getMetadata().rtpTimestamp ?? frame.timestamp) / 48;   // Opus: 48 kHz clock
+          if (s.last) { const d = Math.abs((arrive - s.last.arrive) - (rtp - s.last.rtp)); if (d < 1000) { s.jitter += (d - s.jitter) / 16; s.jSum += s.jitter; s.jN++; } }
+          s.last = { arrive, rtp };
+        }
+        controller.enqueue(frame);
+      };
+      releaseAt - now > 0.5 ? setTimeout(release, releaseAt - now) : release();
+    },
+  });
+  readable.pipeThrough(transform).pipeTo(writable).catch(() => {});
+}
+
 async function makeLoopback(stream, prof) {
+  resetNetStats();
   const send = buildSendStream(stream, prof);
-  const pc1 = new RTCPeerConnection(), pc2 = new RTCPeerConnection();
+  const pc1 = new RTCPeerConnection();
+  const pc2 = new RTCPeerConnection(canImpair ? { encodedInsertableStreams: true } : {});
   pc1.onicecandidate = e => e.candidate && pc2.addIceCandidate(e.candidate).catch(() => {});
   pc2.onicecandidate = e => e.candidate && pc1.addIceCandidate(e.candidate).catch(() => {});
   const remote = new MediaStream();
   const want = send.stream.getTracks().length;
-  const gotTracks = new Promise(res => pc2.ontrack = e => { remote.addTrack(e.track); if (remote.getTracks().length === want) res(); });
+  const gotTracks = new Promise(res => pc2.ontrack = e => {
+    if (canImpair) impairReceiver(e.receiver, e.track.kind);
+    remote.addTrack(e.track);
+    if (remote.getTracks().length === want) res();
+  });
   send.stream.getTracks().forEach(t => pc1.addTrack(t, send.stream));
   const offer = await pc1.createOffer();
   await pc1.setLocalDescription(offer); await pc2.setRemoteDescription(offer);
@@ -648,6 +743,7 @@ function setRecLight(on) {
 function lockUi(on) {
   recording = on;
   ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn'].forEach(id => $(id).disabled = on);
+  if (canImpair) $('net').disabled = on;
   [...$('durChips').children].forEach(b => b.disabled = on);
   $('recBtn').textContent = on ? '■ Stop' : '● Record test';
   $('recBtn').classList.toggle('rec', true);
@@ -771,6 +867,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   const cell = (t, v, cls = '') => `<div><small>${t}</small><span class="${cls}">${v}</span></div>`;
   $('summary').innerHTML =
     cell('Preset', prof.name) +
+    cell('Network', netSummary()) +
     (last ? cell('Video they got', `${last.w}×${last.h} @ ${Math.round(avg('fps') || 0)} fps`) : cell('Video', 'Audio only')) +
     cell('Avg video bitrate', avg('vKbps') != null ? `${Math.round(avg('vKbps'))} kbps` : '–') +
     cell('Avg audio bitrate', avg('aKbps') != null ? `${Math.round(avg('aKbps'))} kbps` : '–') +
