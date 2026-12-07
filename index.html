@@ -226,7 +226,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.16.0</span>
+    <span class="ver" id="ver">v1.17.0</span>
   </div>
 </header>
 
@@ -260,11 +260,11 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <label for="net">Network quality</label>
       <select id="net"></select>
       <div class="hint" id="netHint"></div>
-      <label>Audio processing (what call apps apply)</label>
+      <label>Audio processing (stands in for the app's own)</label>
       <label class="check"><span>Noise suppression</span><input type="checkbox" id="ns" checked></label>
       <label class="check"><span>Echo cancellation</span><input type="checkbox" id="ec" checked></label>
       <label class="check"><span>Auto gain control</span><input type="checkbox" id="agc" checked></label>
-      <div class="hint">Turn noise suppression off to hear what your room really sounds like.</div>
+      <div class="hint" id="procHint"></div>
     </section>
 
     <section class="card" id="netCard" style="--i:2">
@@ -400,6 +400,18 @@ const SRC = {
   webex: 'https://help.webex.com/en-us/article/WBX22158',
   g711:  'https://www.itu.int/rec/T-REC-G.711',
 };
+// What each app does to your voice by default, from the vendors' own help pages. The switches below
+// use the browser's built-in processing for every app: "on" matches these defaults, the algorithms don't.
+const PROC = {
+  'Microsoft Teams': { src: 'https://support.microsoft.com/en-us/office/reduce-background-noise-in-teams-meetings-1a9c6819-137d-4b3b-a1c8-4ab20b234c0d',
+    text: 'Teams turns noise suppression on by default, set to <b>Auto</b> (other levels: Low, High, Off). It uses Microsoft\'s own machine-learning suppressor, which this page can\'t reproduce, so Teams may remove noise that the browser\'s suppression here leaves in.' },
+  'Zoom': { src: 'https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059985',
+    text: 'Zoom sets background noise suppression to <b>Auto</b> by default (other levels: Low, Medium, High; High also removes other people talking nearby). "Original sound for musicians" lets you turn echo cancellation off, and its high-fidelity music mode turns off echo cancellation and post-processing. Zoom\'s own algorithms aren\'t reproduced here.' },
+  'Cisco Webex': { src: 'https://help.webex.com/en-us/article/3jqfrs',
+    text: 'Webex Smart Audio defaults to <b>Noise removal</b>, which removes all noise on your end. "Optimize for my voice" also removes other people talking nearby, and "Music mode" keeps music intact. Webex\'s own algorithms aren\'t reproduced here.' },
+  'Situations': { src: null,
+    text: 'Your call app still processes your voice before it reaches the phone line, so leave these on as that app would. The browser\'s processing stands in for it.' },
+};
 const PROFILES = {
   // Microsoft: video "up to 240p" at minimum, "up to 1080p" otherwise, "up to 30 fps".
   min:      { group: 'Microsoft Teams', name: 'Teams Minimum',                videoKbps: 150,  height: 240,  fps: 30,   audioKbps: 10, src: SRC.teams, hint: 'Microsoft\'s minimum tier: video "up to 240p".' },
@@ -475,6 +487,10 @@ const showHint = () => {
   const audio = p.audioKbps ? `${p.audioKbps} kbps audio` : 'audio not published (browser default used)';
   $('profileHint').innerHTML = `${p.hint} ${video}, ${audio}. ` +
     `<a href="${p.src}" target="_blank" rel="noopener">Source</a>`;
+  const proc = PROC[p.group];
+  $('procHint').innerHTML = `${proc.text} ` +
+    (proc.src ? `<a href="${proc.src}" target="_blank" rel="noopener">Source</a> ` : '') +
+    '<span style="display:block;margin-top:8px">Turn noise suppression off to hear what your room really sounds like.</span>';
 };
 $('profile').onchange = showHint; showHint();
 

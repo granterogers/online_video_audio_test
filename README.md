@@ -81,6 +81,11 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 - Warnings appear only when there's a problem: your mic **clipping** (distorting at its maximum level), a voice that's
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
 - Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
+- Under the switches, a note says what the app you picked does to your voice by default, from its own help pages:
+  Teams sets noise suppression to Auto ([Microsoft](https://support.microsoft.com/en-us/office/reduce-background-noise-in-teams-meetings-1a9c6819-137d-4b3b-a1c8-4ab20b234c0d)),
+  Zoom sets background noise suppression to Auto ([Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059985)),
+  and Webex Smart Audio defaults to Noise removal ([Webex](https://help.webex.com/en-us/article/3jqfrs)).
+  All three have it on by default, so the switches start on.
 
 ### Test your real connection
 
@@ -121,7 +126,10 @@ app publishes any), and the lighting and framing found during a recording are ad
 - **Exact:** your mic, room noise, echo and camera are captured from the same devices any call app uses.
 - **Close:** compression is a real live-call encoder (WebRTC) at the vendors' published bitrates, but not each app's own codec.
 - **The network simulation is a worst case for its loss rate:** losses are spread evenly, and the dropped audio is not recovered by redundancy (FEC), which real apps use to hide some loss. Real networks lose packets in bursts. Video packet loss and freezes are not simulated.
-- **Not reproduced:** Teams' AI noise suppression, video freezes on real networks, and the smaller video Teams sends to gallery tiles.
+- **Audio processing is the browser's, not the app's:** every preset uses the browser's built-in noise suppression, echo
+  cancellation and auto gain. Being on matches each app's default, but Teams', Zoom's and Webex's own suppressors work differently
+  and may remove noise the browser's leaves in.
+- **Not reproduced:** video freezes on real networks, and the smaller video Teams sends to gallery tiles.
 - Like a real call, the first ~30 s start at lower resolution and step up as the connection proves itself.
 - For ground truth, use Teams > Settings > Devices > Make a test call (audio), or join your own meeting from a phone (video).
 
