@@ -62,6 +62,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 <header>
   <h1>Call Check</h1>
   <p>Record a short clip and hear/see yourself the way people on a Teams or Zoom call do.</p>
+  <span class="hint" id="ver" style="margin-left:auto">v1.5.0</span>
 </header>
 
 <main>
@@ -139,7 +140,11 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 
     <section class="card" id="playCard" hidden>
       <h2>Playback</h2>
-      <video id="player" controls playsinline></video>
+      <div style="position:relative">
+        <video id="player" controls playsinline></video>
+        <span class="tag" id="playTag" style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:4px;font-size:12px;pointer-events:none">What they see &amp; hear</span>
+      </div>
+      <div class="stats" id="playInfo"></div>
       <div class="row">
         <div class="seg">
           <button id="abRemote" class="on">What they see &amp; hear</button>
@@ -636,21 +641,41 @@ let abMode = 'remote';
 
 // Browser-recorded WebM has no duration in its header, so the seek bar can't be dragged.
 // Seeking far past the end makes the browser scan the file and learn the real duration.
+// Never leaves the player stuck: if the length can't be found within 3 s, or the clip fails to load,
+// it carries on (the error is shown by updatePlayInfo).
 function loadClip(p, url, atTime = 0) {
   return new Promise(resolve => {
-    p.src = url;
+    let done = false;
+    const onDur = () => { if (isFinite(p.duration)) finish(); };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      p.removeEventListener('durationchange', onDur);
+      if (!p.error) { try { p.currentTime = isFinite(p.duration) ? Math.min(atTime, p.duration) : atTime; } catch {} }
+      resolve();
+    };
+    p.addEventListener('error', finish, { once: true });
     p.addEventListener('loadedmetadata', () => {
-      const finish = () => { p.currentTime = Math.min(atTime, p.duration || 0); resolve(); };
       if (isFinite(p.duration)) return finish();
-      p.addEventListener('durationchange', function on() {
-        if (!isFinite(p.duration)) return;
-        p.removeEventListener('durationchange', on);
-        finish();
-      });
+      p.addEventListener('durationchange', onDur);
       p.currentTime = 1e101;
+      setTimeout(finish, 3000);
     }, { once: true });
+    p.src = url;
   });
 }
+
+function updatePlayInfo() {
+  const p = $('player'), b = blobs[abMode];
+  if (!b) return;
+  const what = abMode === 'remote' ? 'What they see & hear' : 'Your original input';
+  $('playTag').textContent = what;
+  const pic = p.videoWidth ? `${p.videoWidth}×${p.videoHeight}` : (p.readyState ? 'audio only' : 'loading…');
+  const err = p.error ? `Playback error: ${p.error.message || 'code ' + p.error.code}` : b.size === 0 ? 'This recording is empty' : '';
+  $('playInfo').innerHTML = `Now playing: <b>${what}</b> · ${pic} · ${(b.size / 1048576).toFixed(1)} MB ${b.type.split(';')[0]}` +
+    (err ? ` · <span style="color:var(--bad)">${err}</span>` : '');
+}
+['loadedmetadata', 'resize', 'error', 'emptied', 'playing'].forEach(e => $('player').addEventListener(e, updatePlayInfo));
 
 function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   Object.values(urls).forEach(u => u && URL.revokeObjectURL(u));
@@ -684,6 +709,7 @@ function setAB(mode) {
   loadClip(p, urls[mode], t).then(() => { if (playing) p.play().catch(() => {}); });
   $('abRemote').classList.toggle('on', mode === 'remote');
   $('abRaw').classList.toggle('on', mode === 'raw');
+  updatePlayInfo();
 }
 $('abRemote').onclick = () => setAB('remote');
 $('abRaw').onclick = () => setAB('raw');
