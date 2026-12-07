@@ -293,8 +293,12 @@ function setBadge(el, r) { el.textContent = r.label || '–'; el.className = 'ba
 // Rate the background-noise level (dBFS: 0 = loudest possible, -100 = silence).
 // Returns { label: 'text shown to user', level: 'good' | 'warn' | 'bad' }.
 function rateNoiseFloor(db) {
-  // TODO(human): choose the thresholds that turn a noise-floor reading into a verdict.
-  return { label: '', level: '' };
+  // The reading is taken after the browser's audio processing, so it is what the viewer hears.
+  const ns = $('ns').checked;
+  if (db <= -90) return { label: 'No mic signal (muted?)', level: 'warn' };
+  if (db <= -60) return { label: ns ? 'Quiet (suppression on)' : 'Quiet room', level: 'good' };
+  if (db <= -48) return { label: ns ? 'Noise getting through' : 'Some background noise', level: 'warn' };
+  return { label: ns ? 'Noisy even with suppression' : 'Noisy room', level: 'bad' };
 }
 
 // ---------- loopback "call" ----------
