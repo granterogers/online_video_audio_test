@@ -117,6 +117,9 @@ button.ghost.active{background:rgba(249,84,17,.14);border-color:var(--accent);co
 #previewEmpty{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='6' width='13' height='12' rx='2.5'/%3E%3Cpath d='M15.5 10.5l6-3.5v10l-6-3.5'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}
 #remoteEmpty{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='4' width='19' height='13' rx='2.5'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3Ccircle cx='12' cy='10.5' r='2.5'/%3E%3C/svg%3E")}
 .mirror{transform:scaleX(-1)}
+.faceBox{position:absolute;border:2px solid rgba(249,84,17,.9);border-radius:14px;pointer-events:none;transition:left .4s var(--ease),top .4s var(--ease),width .4s var(--ease),height .4s var(--ease),opacity .3s}
+.faceBox[hidden]{display:block;opacity:0}
+#lookStatus{font-size:.75rem}
 .recLight{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.75rem;letter-spacing:.1em;color:#fff}
 .recLight[hidden]{display:none}
 .recLight::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--rec);animation:recPulse 1.2s ease-in-out infinite}
@@ -198,7 +201,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.11.0</span>
+    <span class="ver" id="ver">v1.12.0</span>
   </div>
 </header>
 
@@ -249,7 +252,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
     <section class="card" style="--i:1">
       <h2>Live <span class="aside">Left: your own view · Right: what the other side gets</span></h2>
       <div class="tiles">
-        <div class="tile"><video id="preview" class="mirror" autoplay muted playsinline></video><span class="tag">You (mirrored)</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
+        <div class="tile"><video id="preview" class="mirror" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">You (mirrored)</span><span class="recLight" hidden>REC</span><div class="empty" id="previewEmpty">Camera is off</div></div>
         <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
       <div class="monitor">
@@ -281,6 +284,14 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       </div>
       <div class="hint">Stay quiet for a few seconds to read your background noise. The white marker on the meter shows it.</div>
       <div id="micWarn"></div>
+      <div class="meterWrap">
+        <div class="readouts" style="margin-top:0">
+          <span>Lighting <span class="badge" id="lightBadge">–</span></span>
+          <span>Framing <span class="badge" id="frameBadge">–</span></span>
+          <span id="lookStatus"></span>
+        </div>
+      </div>
+      <div id="lookWarn"></div>
     </section>
 
     <section class="card" id="recCard" style="--i:2">
@@ -443,6 +454,7 @@ async function openDevices() {
   $('monBtn').disabled = false;
   await listDevices();
   startMeter(localStream);
+  startLook();
   if (wasMonitoring) startMonitor();
 }
 
@@ -564,6 +576,141 @@ function rateNoiseFloor(db) {
   if (db <= -60) return { label: ns ? 'Quiet (suppression on)' : 'Quiet room', level: 'good' };
   if (db <= -48) return { label: ns ? 'Noise getting through' : 'Some background noise', level: 'warn' };
   return { label: ns ? 'Noisy even with suppression' : 'Noisy room', level: 'bad' };
+}
+
+// ---------- lighting & framing (measured from your own camera picture) ----------
+// Twice a second: find your face (MediaPipe's BlazeFace model, downloaded once and run in this page, so
+// the picture never leaves the browser), then measure brightness inside the face box and around it.
+// Brightness is luma (Rec. 709), 0 = black, 255 = white. Readings are averaged over the last 2 s.
+const LOOK = { everyMs: 500, w: 320, h: 180, keep: 4,
+  mp: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0',
+  model: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' };
+let faceDet = null, faceDetState = 'idle', lookTimer = 0, lookHist = [], lookCtx = null, lastLook = null;
+
+async function loadFaceDetector() {
+  if (faceDetState !== 'idle') return;
+  faceDetState = 'loading';
+  $('lookStatus').textContent = 'Loading face finder…';
+  try {
+    const { FilesetResolver, FaceDetector } = await import(`${LOOK.mp}/vision_bundle.mjs`);
+    const files = await FilesetResolver.forVisionTasks(`${LOOK.mp}/wasm`);
+    faceDet = await FaceDetector.createFromOptions(files, {
+      baseOptions: { modelAssetPath: LOOK.model, delegate: 'CPU' }, runningMode: 'VIDEO', minDetectionConfidence: 0.5 });
+    faceDetState = 'ready';
+    $('lookStatus').textContent = '';
+  } catch (e) {
+    faceDetState = 'failed';
+    $('lookStatus').textContent = 'Face finder unavailable (offline?): lighting is read from the centre of the picture.';
+  }
+}
+
+// One reading: face box (fractions of the frame, unmirrored) and brightness inside / outside it.
+function measureLook() {
+  const v = $('preview');
+  if (!v.videoWidth || v.readyState < 2) return null;
+  lookCtx ??= Object.assign(document.createElement('canvas'), { width: LOOK.w, height: LOOK.h }).getContext('2d', { willReadFrequently: true });
+  lookCtx.drawImage(v, 0, 0, LOOK.w, LOOK.h);
+  const px = lookCtx.getImageData(0, 0, LOOK.w, LOOK.h).data;
+  let face = null;
+  if (faceDet) {
+    const best = faceDet.detectForVideo(v, performance.now()).detections
+      .sort((a, b) => (b.categories?.[0]?.score ?? 0) - (a.categories?.[0]?.score ?? 0))[0];
+    const b = best?.boundingBox;
+    if (b) face = { x: b.originX / v.videoWidth, y: b.originY / v.videoHeight, w: b.width / v.videoWidth, h: b.height / v.videoHeight };
+  }
+  const box = face || { x: 1 / 3, y: 0.2, w: 1 / 3, h: 0.45 };      // no face found: assume the usual webcam spot
+  const x0 = box.x * LOOK.w, x1 = (box.x + box.w) * LOOK.w, y0 = box.y * LOOK.h, y1 = (box.y + box.h) * LOOK.h;
+  let fS = 0, fN = 0, fClip = 0, bS = 0, bN = 0;
+  for (let y = 0, i = 0; y < LOOK.h; y++) for (let x = 0; x < LOOK.w; x++, i += 4) {
+    const l = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+    if (x >= x0 && x < x1 && y >= y0 && y < y1) { fS += l; fN++; if (l >= 250) fClip++; } else { bS += l; bN++; }
+  }
+  return { face, faceLuma: fN ? fS / fN : 0, bgLuma: bN ? bS / bN : 0, faceClipPct: fN ? fClip / fN * 100 : 0, frameLuma: (fS + bS) / (fN + bN) };
+}
+
+// Average of the last few readings, so one odd frame doesn't flip the verdict.
+function smoothedLook() {
+  const h = lookHist, withFace = h.filter(r => r.face);
+  const avg = (arr, k) => arr.reduce((a, r) => a + r[k], 0) / arr.length;
+  const hasFace = withFace.length * 2 >= h.length;
+  const use = hasFace ? withFace : h;
+  const face = hasFace ? ['x', 'y', 'w', 'h'].reduce((o, k) => (o[k] = withFace.reduce((a, r) => a + r.face[k], 0) / withFace.length, o), {}) : null;
+  return { hasFace, face, faceLuma: avg(use, 'faceLuma'), bgLuma: avg(use, 'bgLuma'), faceClipPct: avg(use, 'faceClipPct'), frameLuma: avg(h, 'frameLuma') };
+}
+
+// Rate the lighting from the measured brightness (luma 0-255).
+// m: { hasFace, faceLuma, bgLuma, faceClipPct, frameLuma }  (faceLuma/bgLuma are the centre/edges when no face was found)
+// Returns { label: 'short text for the badge', level: 'good' | 'warn' | 'bad', tip: 'what to do, or empty when good' }
+// Thresholds are rules of thumb for 8-bit video (a well-lit face sits around 100-180), checked against test
+// pictures; no call app publishes lighting figures. Order matters: backlight is checked before darkness,
+// because a backlit face is dark *because of* the light behind it, and the fix is different.
+const LIGHT = { tooDark: 55, dim: 80, bright: 205, clipBad: 10, clipWarn: 3, backlitBad: 55, backlitWarn: 35 };
+function rateLighting(m) {
+  const subject = m.hasFace ? 'your face' : 'the middle of the picture';
+  const behind = m.bgLuma - m.faceLuma;
+  if (m.frameLuma < 15) return { label: 'Picture is black', level: 'bad', tip: 'The camera shows almost nothing. Check its privacy shutter or cover, or that the right camera is selected.' };
+  if (behind > LIGHT.backlitBad) return { label: 'Backlit', level: 'bad', tip: `There's bright light behind you, so the camera darkens ${subject}. Close the blind behind you, or turn so the light falls on your face.` };
+  if (m.faceClipPct > LIGHT.clipBad) return { label: 'Washed out', level: 'bad', tip: `Parts of ${subject} are pure white, so the camera loses detail there. Move away from the lamp or window, or soften it.` };
+  if (m.faceLuma < LIGHT.tooDark) return { label: 'Too dark', level: 'bad', tip: `${subject[0].toUpperCase() + subject.slice(1)} is very dark. Face a window or put a lamp in front of you: in low light cameras add grain and blur, and call compression makes it worse.` };
+  if (behind > LIGHT.backlitWarn) return { label: 'Light behind you', level: 'warn', tip: `The background is noticeably brighter than ${subject}. A light in front of you, or less light behind, will even it out.` };
+  if (m.faceLuma < LIGHT.dim) return { label: 'A bit dark', level: 'warn', tip: 'More light in front of you will make your face clearer and the picture less grainy.' };
+  if (m.faceClipPct > LIGHT.clipWarn || m.faceLuma > LIGHT.bright) return { label: 'Very bright', level: 'warn', tip: `${subject[0].toUpperCase() + subject.slice(1)} is close to overexposed. Move back from the light a little.` };
+  return { label: 'Well lit', level: 'good', tip: '' };
+}
+
+// Framing: photography rules of thumb (eyes roughly a third of the way down, face filling a sensible share of
+// the frame), not vendor figures. "Your left/right" accounts for the camera seeing you the other way round.
+function rateFraming(m) {
+  if (!m.hasFace) return { label: 'No face found', level: 'warn', tip: 'Face the camera, and make sure your face is lit and inside the picture.' };
+  const f = m.face, cx = f.x + f.w / 2;
+  if (f.y < 0.02) return { label: 'Head cut off', level: 'warn', tip: 'The top of your head is out of the picture. Tilt the camera up a little or sit lower.' };
+  if (f.h > 0.6) return { label: 'Too close', level: 'warn', tip: 'Your face fills most of the picture. Sit back a little.' };
+  if (f.h < 0.15) return { label: 'Too far away', level: 'warn', tip: 'Your face is small in the picture. Move closer to the camera.' };
+  if (cx < 0.33) return { label: 'Off to one side', level: 'warn', tip: 'Move a little to your left, or turn the camera towards you.' };
+  if (cx > 0.67) return { label: 'Off to one side', level: 'warn', tip: 'Move a little to your right, or turn the camera towards you.' };
+  if (f.y > 0.4) return { label: 'Low in the picture', level: 'warn', tip: 'There\'s a lot of space above your head. Raise the camera to eye level.' };
+  return { label: 'Well framed', level: 'good', tip: '' };
+}
+
+// Orange box over your face on your own (mirrored) preview, allowing for letterboxing.
+function placeFaceBox(face) {
+  const box = $('faceBox'), v = $('preview');
+  if (!face || !v.videoWidth) { box.hidden = true; return; }
+  const tw = v.clientWidth, th = v.clientHeight, va = v.videoWidth / v.videoHeight;
+  const w = tw / th > va ? th * va : tw, h = tw / th > va ? th : tw / va, ox = (tw - w) / 2, oy = (th - h) / 2;
+  Object.assign(box.style, { left: `${ox + (1 - face.x - face.w) * w}px`, top: `${oy + face.y * h}px`, width: `${face.w * w}px`, height: `${face.h * h}px` });
+  box.hidden = false;
+}
+
+let lastLookKey = '';
+function renderLook() {
+  if (!lookHist.length) return;
+  const m = smoothedLook(), light = rateLighting(m), frame = rateFraming(m);
+  lastLook = { m, light, frame };
+  setBadge($('lightBadge'), light); setBadge($('frameBadge'), frame);
+  placeFaceBox(m.face);
+  const key = `${light.level}|${light.label}|${frame.level}|${frame.label}`;
+  if (key === lastLookKey) return;
+  lastLookKey = key;
+  $('lookWarn').replaceChildren(...lookWarnings(light, frame));
+}
+function lookWarnings(light, frame) {
+  return [light, frame].filter(r => r.level !== 'good' && r.tip).map(r => warnBox(r.label + '.', r.tip));
+}
+
+function startLook() {
+  clearInterval(lookTimer); lookHist = []; lastLookKey = '';
+  if (!localStream?.getVideoTracks().length) {
+    ['lightBadge', 'frameBadge'].forEach(id => setBadge($(id), {})); $('faceBox').hidden = true; $('lookWarn').replaceChildren();
+    return;
+  }
+  loadFaceDetector();
+  lookTimer = setInterval(() => {
+    const r = measureLook();
+    if (!r) return;
+    lookHist.push(r); if (lookHist.length > LOOK.keep) lookHist.shift();
+    renderLook();
+  }, LOOK.everyMs);
 }
 
 // ---------- loopback "call" ----------
@@ -1026,6 +1173,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
     cell('Avg video bitrate', avg('vKbps') != null ? `${Math.round(avg('vKbps'))} kbps` : '–') +
     cell('Avg audio bitrate', avg('aKbps') != null ? `${Math.round(avg('aKbps'))} kbps` : '–') +
     cell('Background noise', `${floor.toFixed(0)} dBFS ${rating.label ? `<span class="badge ${rating.level}">${rating.label}</span>` : ''}`) +
+    (lastLook ? cell('Lighting', `<span class="badge ${lastLook.light.level}">${lastLook.light.label}</span>`) + cell('Framing', `<span class="badge ${lastLook.frame.level}">${lastLook.frame.label}</span>`) : '') +
     cell('Voice vs. background', `${snr.toFixed(0)} dB ${snr >= 30 ? '(clear)' : snr >= 20 ? '(OK)' : '(voice gets lost)'}`);
 
   // Problems found during this recording, in plain words. Nothing is shown when all is well.
@@ -1035,6 +1183,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   if (snr < 20) warns.push(warnBox('Your voice is hard to pick out.', `It was only ${snr.toFixed(0)} dB louder than the background. ` +
     'Move closer to the mic, or reduce the noise around you.'));
   if (isHandsFree()) warns.push(handsFreeWarning());
+  if (lastLook) warns.push(...lookWarnings(lastLook.light, lastLook.frame));
   $('sumWarn').replaceChildren(...warns);
 }
 

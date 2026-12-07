@@ -6,7 +6,7 @@
 
 [**▶ Open Call Check**](https://granterogers.github.io/online_video_audio_test/)
 
-Runs entirely in your browser · nothing is uploaded · no install · best in Edge or Chrome
+Runs entirely in your browser · nothing you record is uploaded · no install · best in Edge or Chrome
 
 <img src="docs/hero.jpg" alt="Call Check showing your own camera next to what the other side of a Teams Minimum call receives" width="100%">
 
@@ -72,6 +72,18 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 - Warnings appear only when there's a problem: your mic **clipping** (distorting at its maximum level), a voice that's
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
 - Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
+
+### Lighting and framing check
+
+While your camera is on, Call Check finds your face and measures the light on it twice a second, and an orange box
+follows your face on your own preview. It flags, in plain words, only what needs fixing:
+
+- **Lighting:** too dark, backlit (a bright window behind you darkening your face), washed out, or the camera showing nothing at all (privacy shutter).
+- **Framing:** head cut off, too close, too far away, off to one side, or sitting low with lots of space above your head.
+
+The face finder is Google's MediaPipe face detector. It downloads once and then runs inside the page, so your picture
+never leaves your browser. The thresholds are photography rules of thumb for webcam video, not vendor figures (no call
+app publishes any), and the lighting and framing found during a recording are added to its summary.
 
 ### Works on your phone too
 
