@@ -201,7 +201,7 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="recCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.13.0</span>
+    <span class="ver" id="ver">v1.14.0</span>
   </div>
 </header>
 
@@ -240,7 +240,16 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <div class="hint">Turn noise suppression off to hear what your room really sounds like.</div>
     </section>
 
-    <section class="card" style="--i:2">
+    <section class="card" id="netCard" style="--i:2">
+      <h2>Your connection</h2>
+      <button class="ghost wide" id="speedBtn">Test my connection (up to a minute)</button>
+      <div class="summary" id="speedOut" style="grid-template-columns:1fr 1fr"></div>
+      <div id="speedFit"></div>
+      <div class="hint">Measures against Cloudflare's speed test servers (speed.cloudflare.com), so test data goes there; nothing you record does.
+        Latency and jitter are measured over the web, not the call apps' own media servers, so treat them as a guide.</div>
+    </section>
+
+    <section class="card" style="--i:3">
       <h2><i class="num">3</i>Test length</h2>
       <label for="dur" style="margin-top:0">Seconds</label>
       <input type="number" id="dur" min="5" max="600" step="5" value="30">
@@ -794,6 +803,91 @@ function showEchoResult(db, perTone) {
   $('echoWarn').replaceChildren(...(r.tip ? [warnBox(r.label + '.', r.tip)] : []));
 }
 $('echoBtn').onclick = runEchoTest;
+
+// ---------- your real connection (Cloudflare's open-source speed test engine) ----------
+// Upload is what decides the tier you can send; it's compared with each preset's published video + audio figure.
+// Bandwidth uses the median request (not the default 90th percentile) so it reflects what you can keep up,
+// and the results summary the library would otherwise post back to Cloudflare is switched off.
+// Latency/jitter are judged against Microsoft's "good" limits (round trip < 500 ms, jitter < 30 ms).
+const SPEED = {
+  lib: 'https://cdn.jsdelivr.net/npm/@cloudflare/speedtest@1.17.0/+esm',
+  measurements: [
+    { type: 'latency', numPackets: 1 },
+    { type: 'download', bytes: 1e5, count: 1, bypassMinDuration: true },
+    { type: 'latency', numPackets: 20 },
+    { type: 'download', bytes: 1e5, count: 4 },
+    { type: 'download', bytes: 1e6, count: 4 },
+    { type: 'upload', bytes: 1e5, count: 4 },
+    { type: 'upload', bytes: 1e6, count: 5 },
+    { type: 'upload', bytes: 1e7, count: 3 },
+  ],
+  goodRttMs: 500, goodJitterMs: 30,
+};
+let speedRun = null, speedResult = null;
+
+async function runSpeedTest() {
+  if (speedRun) return;
+  const btn = $('speedBtn');
+  btn.disabled = true; btn.textContent = 'Testing… (up to a minute)';
+  $('speedOut').replaceChildren(); $('speedFit').replaceChildren();
+  try {
+    const { default: SpeedTest } = await import(SPEED.lib);
+    speedRun = new SpeedTest({ autoStart: false, measurements: SPEED.measurements, bandwidthPercentile: 0.5,
+      logAimApiUrl: null, logMeasurementApiUrl: null, abortTestDuration: 45000 });
+    const r = await new Promise((resolve, reject) => {
+      speedRun.onFinish = resolve;
+      speedRun.onResultsChange = () => showSpeed(speedRun.results, true);
+      speedRun.onError = e => console.info('speed test:', e);
+      speedRun.play();
+      setTimeout(() => reject(new Error('timed out')), 60000);
+    });
+    speedResult = r;
+    showSpeed(r, false);
+  } catch (e) {
+    $('speedFit').replaceChildren(warnBox('Couldn\'t run the connection test.', `${e.message || e}. A firewall or ad blocker may be blocking speed.cloudflare.com.`));
+  } finally {
+    speedRun = null;
+    btn.disabled = false; btn.textContent = 'Test again';
+  }
+}
+
+function showSpeed(r, partial) {
+  const mbps = bps => bps ? `${(bps / 1e6).toFixed(bps < 1e7 ? 1 : 0)} Mbps` : '…';
+  const ms = v => v != null && isFinite(v) ? `${Math.round(v)} ms` : '…';
+  const cell = (t, v, cls = '') => `<div><small>${t}</small><span class="${cls}">${v}</span></div>`;
+  const up = r.getUploadBandwidth?.(), down = r.getDownloadBandwidth?.();
+  const rtt = r.getUnloadedLatency?.(), jit = r.getUnloadedJitter?.(), upJit = r.getUpLoadedJitter?.();
+  $('speedOut').innerHTML = cell('Upload', mbps(up)) + cell('Download', mbps(down)) +
+    cell('Round trip', ms(rtt)) + cell('Jitter (idle / uploading)', `${ms(jit)} / ${ms(upJit)}`);
+  if (partial || !up) return;
+
+  // Highest tier per app whose published upload (video + audio) fits in the measured upload.
+  const need = p => (p.videoKbps + (p.audioKbps || 0)) * 1000;
+  const groups = {};
+  for (const [k, p] of Object.entries(PROFILES)) if (!p.noVideo) (groups[p.group] ??= []).push([k, p]);
+  const fits = Object.entries(groups).map(([g, list]) => {
+    const ok = list.filter(([, p]) => need(p) <= up).sort((a, b) => need(b[1]) - need(a[1]))[0];
+    return { g, key: ok?.[0], name: ok?.[1].name };
+  });
+  const box = document.createElement('div'); box.className = 'summary'; box.style.gridTemplateColumns = '1fr';
+  box.innerHTML = fits.map(f => `<div><small>${f.g}</small><span>${f.name ?? 'Below the lowest tier'}</span></div>`).join('');
+  const head = Object.assign(document.createElement('label'), { textContent: 'Best tier your upload supports' });
+  const items = [head, box];
+  const teams = fits.find(f => f.g === 'Microsoft Teams');
+  if (teams?.key) {
+    const row = document.createElement('div'); row.className = 'row';
+    const b = document.createElement('button'); b.className = 'primary'; b.textContent = `Use ${teams.name}`;
+    b.onclick = () => { $('profile').value = teams.key; $('profile').dispatchEvent(new Event('change')); };
+    row.append(b); items.push(row);
+  }
+  const worstJit = Math.max(jit ?? 0, upJit ?? 0);
+  if (rtt > SPEED.goodRttMs) items.push(warnBox('Slow round trip.', `${Math.round(rtt)} ms is over Microsoft's 500 ms limit for a good call: expect people to talk over each other.`));
+  if (worstJit > SPEED.goodJitterMs) items.push(warnBox('Unsteady connection.', `Jitter reached ${Math.round(worstJit)} ms${upJit > (jit ?? 0) ? ' while uploading' : ''}, over Microsoft's 30 ms limit for a good call. ` +
+    'Try the "Teams poor line" network setting to hear what that does to you; a wired connection or moving closer to the Wi-Fi router usually helps.'));
+  if (!teams?.key) items.push(warnBox('Upload too slow for Teams video.', `Teams needs at least 160 kbps up for video and audio; you measured ${mbps(up)}.`));
+  $('speedFit').replaceChildren(...items);
+}
+$('speedBtn').onclick = runSpeedTest;
 
 // ---------- loopback "call" ----------
 // What actually goes into the call. Phone dial-in sends audio only, cut to the telephone band.

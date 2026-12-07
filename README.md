@@ -73,6 +73,15 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
 - Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
 
+### Test your real connection
+
+One click measures your actual upload, download, round trip and jitter (idle, and while uploading, which is what a
+call does) with Cloudflare's open-source speed test engine. Call Check then shows the best tier each app's published
+figures say your upload can carry, with a button to switch to that Teams tier, and flags a round trip or jitter over
+Microsoft's limits for a good call (500 ms and 30 ms). Test data goes to speed.cloudflare.com; the results summary
+the engine would normally post back to Cloudflare is switched off. Latency and jitter are measured over the web rather
+than the apps' own media servers, so treat them as a guide.
+
 ### Speaker echo test
 
 For calls without headphones. Call Check plays short beeps at three pitches through your chosen speaker and listens
