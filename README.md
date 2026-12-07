@@ -1,28 +1,101 @@
+<div align="center">
+
 # Call Check
 
-Record a short clip of your camera and microphone and play back how you actually look and sound to people on a Teams, Zoom or Meet call.
+**See and hear yourself the way people on your Teams, Zoom or Webex call do.**
 
-**Open it:** https://granterogers.github.io/online_video_audio_test/
+[**▶ Open Call Check**](https://granterogers.github.io/online_video_audio_test/)
+
+Runs entirely in your browser · nothing is uploaded · no install · best in Edge or Chrome
+
+<img src="docs/hero.jpg" alt="Call Check showing your own camera next to what the other side of a Teams Minimum call receives" width="100%">
+
+</div>
+
+## Why
+
+You never hear your own mic, and you never see your camera after a call app has squeezed it down to fit your connection.
+Background noise you've tuned out, a mic that distorts when you laugh, a Bluetooth headset dropping into hands-free mode:
+everyone else on the call notices before you do. Call Check sends your camera and mic through the same kind of
+real-time call engine the apps use, at the bandwidth the vendors publish, and lets you watch the result back.
+
+## Use it in four steps
+
+1. **Turn on** your camera and mic, and pick the camera, microphone, speaker and resolution you'll use on calls.
+2. **Pick the call**: the app and bandwidth tier, the network quality, and the audio processing.
+3. **Record** a test from 5 seconds to 10 minutes. A red REC light shows while it runs.
+4. **Watch back** what they saw and heard, and flip to your original input at the same moment to compare.
 
 ## What it does
 
-- Pick your camera, microphone, playback speaker and resolution.
-- Pick an app and bandwidth tier. Every preset uses only figures the vendor publishes (your upload): **Microsoft Teams** (Minimum 150 kbps up to 240p, Recommended 1:1 1,500 kbps, Recommended meeting 2,500 kbps, Best performance 4,000 kbps; [source](https://learn.microsoft.com/en-us/microsoftteams/prepare-network)), **Zoom** (600 kbps to 3.8 Mbps, audio 60 kbps; [source](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060748)), **Cisco Webex** (500 kbps / 1.5 Mbps / 3 Mbps; [source](https://help.webex.com/en-us/article/WBX22158)), and **Phone dial-in** (telephone band 300-3,400 Hz, ITU-T G.711, audio only). Where a vendor publishes no figure (Webex audio, Zoom and Webex frame rate), no limit is applied. Google Meet, FaceTime and Slack publish no bandwidth figures, so they have no presets. The clip goes through the browser's real-time call engine (WebRTC) at that bitrate.
-- **Network quality** (Edge/Chrome): add packet loss and jitter on top of the bandwidth limit. "Teams good limit" (5% loss, 30 ms jitter) is the edge of what Microsoft's real-time analytics calls good ([source](https://learn.microsoft.com/en-us/microsoftteams/use-real-time-telemetry-to-troubleshoot-poor-meeting-quality)); "Teams poor line" (10% loss, 30 ms jitter) is where Microsoft's Call Quality Dashboard starts classing audio as poor ([source](https://learn.microsoft.com/en-us/microsoftteams/stream-classification-in-call-quality-dashboard)). Audio packets are dropped at exactly the stated rate, at random positions (one in every 10 for 10%), and each gets a random delay; video gets the delay only. The playback summary shows the loss and jitter actually measured during your clip.
-- Turn noise suppression, echo cancellation and auto gain on or off.
-- Set the test length (5 s to 10 min).
-- **Live monitor:** hear and see yourself continuously through the chosen Teams tier, with an adjustable 0-4 s delay (Edge/Chrome). Wear headphones. If the monitor's playback starts leaking back into the mic (a feedback loop, heard as blips or repeating echoes), a message flags it and offers to stop monitoring (checked at delays of 0.5 s and up).
-- Recording starts the moment you press Record, with a red REC light on screen. Like a real call, the first ~30 s start at lower resolution and step up.
-- Live meter shows your mic level and room background noise.
-- **Mic warnings**, shown only when there's a problem: clipping (your voice hitting the mic's maximum and distorting), a voice that's hard to pick out from the background, and a Bluetooth headset mic in hands-free mode.
-- Play back "what they see & hear" against your original input at the same moment, or download either clip.
+### Watch back exactly what they got
 
-Everything runs in your browser; nothing is uploaded. Works best in Edge or Chrome.
+<img src="docs/playback.jpg" alt="Playback with an A/B switch between what the other side got and your original input, plus a summary" width="100%">
+
+One click switches between the call version and your original camera and mic at the same point in the clip.
+The summary underneath shows what the call delivered: resolution and frame rate, bitrates, measured packet loss and
+jitter, your background noise and how far your voice stands out from it. Either clip can be downloaded.
+
+### Real vendor bandwidth tiers
+
+Every preset uses only figures the vendor publishes for your upload. Where a vendor publishes no figure, no limit is applied.
+
+| App | Tiers | Source |
+|---|---|---|
+| Microsoft Teams | Minimum 150 kbps (up to 240p) · Recommended 1:1 1,500 kbps · Recommended meeting 2,500 kbps · Best performance 4,000 kbps | [Microsoft](https://learn.microsoft.com/en-us/microsoftteams/prepare-network) |
+| Zoom | 600 kbps to 3.8 Mbps, from "high quality" to 1080p, 1:1 and group · audio 60 kbps | [Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060748) |
+| Cisco Webex | 500 kbps · 1.5 Mbps · 3 Mbps | [Webex](https://help.webex.com/en-us/article/WBX22158) |
+| Phone dial-in | Telephone band 300–3,400 Hz, audio only | [ITU-T G.711](https://www.itu.int/rec/T-REC-G.711) |
+
+Google Meet, FaceTime and Slack publish no bandwidth figures, so they have no presets.
+
+### Simulate a bad connection
+
+Add packet loss and jitter on top of the bandwidth limit (Edge and Chrome):
+
+- **Teams "good" limit:** 5% loss, 30 ms jitter, the edge of what Microsoft's real-time analytics counts as good ([source](https://learn.microsoft.com/en-us/microsoftteams/use-real-time-telemetry-to-troubleshoot-poor-meeting-quality)).
+- **Teams "poor" line:** 10% loss, 30 ms jitter, where Microsoft's Call Quality Dashboard starts classing audio as poor ([source](https://learn.microsoft.com/en-us/microsoftteams/stream-classification-in-call-quality-dashboard)).
+
+Audio packets are dropped at exactly the stated rate, at random positions (one in every 10 for 10%), and every packet
+gets a random delay. Video gets the delay only. The summary reports the loss and jitter actually measured during your clip.
+
+### Live monitor
+
+Hear and see yourself continuously through the chosen tier, with an adjustable 0–4 s delay so you can talk and then
+listen. Wear headphones. If sound from your headphones or speakers starts leaking back into the mic (a feedback loop,
+heard as blips or repeating echoes), a message flags it and offers to stop monitoring.
+
+### Mic and room checks
+
+- A live meter shows your mic level, turning orange and then red as you get loud, with a marker for the room's background noise.
+- The background noise is rated from quiet room to noisy room.
+- Warnings appear only when there's a problem: your mic **clipping** (distorting at its maximum level), a voice that's
+  **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
+- Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
+
+### Works on your phone too
+
+<img src="docs/mobile.jpg" alt="Call Check on a phone" width="300">
 
 ## Accuracy
 
 - **Exact:** your mic, room noise, echo and camera are captured from the same devices any call app uses.
-- **Close:** compression is a real live-call encoder at Microsoft's published bitrates, but not Teams' own codec.
-- **Network simulation is a worst case for its loss rate:** losses are spread evenly, and the dropped audio is not recovered by redundancy (FEC), which real apps use to hide some loss. Real networks lose packets in bursts. Video packet loss and freezes are not simulated.
+- **Close:** compression is a real live-call encoder (WebRTC) at the vendors' published bitrates, but not each app's own codec.
+- **The network simulation is a worst case for its loss rate:** losses are spread evenly, and the dropped audio is not recovered by redundancy (FEC), which real apps use to hide some loss. Real networks lose packets in bursts. Video packet loss and freezes are not simulated.
 - **Not reproduced:** Teams' AI noise suppression, video freezes on real networks, and the smaller video Teams sends to gallery tiles.
+- Like a real call, the first ~30 s start at lower resolution and step up as the connection proves itself.
 - For ground truth, use Teams > Settings > Devices > Make a test call (audio), or join your own meeting from a phone (video).
+
+## How it works
+
+Everything happens inside one page. Your camera and mic feed a WebRTC connection that loops back inside the browser:
+one side encodes and sends exactly as a call app's sender would, capped with `RTCRtpSender.setParameters` (bitrate,
+frame rate, resolution), and the other side receives, decodes and plays it. Packet loss and jitter are applied between
+the network and the decoder with encoded insertable streams, so the browser's own jitter buffer and loss concealment
+react as they would on a real call. The live monitor's delay uses `RTCRtpReceiver.jitterBufferTarget`, which keeps
+sound and picture in sync. Recordings are WebM, made with `MediaRecorder`, and never leave your machine.
+
+## Credits
+
+Screenshots use a stand-in camera made from a photo by [Vitaly Gariev](https://unsplash.com/@silverkblack) on
+[Unsplash](https://unsplash.com/photos/man-sitting-at-a-desk-with-a-laptop-1QoiJPuBuFg).
