@@ -70,7 +70,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 <header>
   <h1>Call Check</h1>
   <p>Record a short clip and hear/see yourself the way people on a Teams or Zoom call do.</p>
-  <span class="hint" id="ver" style="margin-left:auto">v1.7.0</span>
+  <span class="hint" id="ver" style="margin-left:auto">v1.8.0</span>
 </header>
 
 <main>
@@ -143,6 +143,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
         <span>Background noise: <b id="floor">–</b> <span class="badge" id="floorBadge">–</span></span>
       </div>
       <div class="hint">Stay quiet for a few seconds to read your background noise. The white line on the meter marks it.</div>
+      <div id="micWarn"></div>
     </section>
 
     <section class="card">
@@ -172,6 +173,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
         <button id="dlRaw">Download (original)</button>
       </div>
       <div class="summary" id="summary"></div>
+      <div id="sumWarn"></div>
     </section>
   </div>
 </main>
@@ -331,10 +333,12 @@ function startMeter(stream) {
   cancelAnimationFrame(meterRAF);
   const tick = () => {
     analyser.getFloatTimeDomainData(buf);
-    let sum = 0; for (const v of buf) sum += v * v;
+    let sum = 0, full = 0;
+    for (const v of buf) { sum += v * v; if (v >= CLIP_LEVEL || v <= -CLIP_LEVEL) full++; }
     const rms = Math.sqrt(sum / buf.length);
     const db = rms > 0 ? Math.max(-100, 20 * Math.log10(rms)) : -100;
     const now = performance.now();
+    if (full >= 3) noteClip(now);
     levelHist.push({ t: now, db });
     while (levelHist.length && now - levelHist[0].t > 6000) levelHist.shift();
     if (recDbs) recDbs.push(db);
@@ -347,6 +351,7 @@ function startMeter(stream) {
       $('lvl').textContent = `${smooth.toFixed(0)} dBFS`;
       $('floor').textContent = `${floor.toFixed(0)} dBFS`;
       setBadge($('floorBadge'), rateNoiseFloor(floor));
+      renderMicWarnings();
     }
     meterRAF = requestAnimationFrame(tick);
   };
@@ -354,6 +359,46 @@ function startMeter(stream) {
 }
 
 function setBadge(el, r) { el.textContent = r.label || '–'; el.className = 'badge ' + (r.level || ''); }
+
+// ---------- mic health warnings (shown only when there is a problem) ----------
+// Clipping: samples at digital full scale (|x| >= 0.99, i.e. within 0.1 dB of 0 dBFS), seen in 3 separate
+// moments within 2 s. Hands-free: Windows names Bluetooth headset mics in that mode "... Hands-Free ...".
+const CLIP_LEVEL = 0.99;
+let clipTimes = [], clipShowUntil = 0, recClips = 0, lastClipAt = 0;
+function noteClip(now) {
+  if (now - lastClipAt < 60) return;           // overlapping analyser windows: count each moment once
+  lastClipAt = now;
+  if (recDbs) recClips++;
+  clipTimes.push(now);
+  while (clipTimes.length && now - clipTimes[0] > 2000) clipTimes.shift();
+  if (clipTimes.length >= 3) clipShowUntil = now + 5000;
+}
+function micLabel() { return localStream?.getAudioTracks()[0]?.label || ''; }
+function isHandsFree() { return /hands-?free/i.test(micLabel()); }
+
+function warnBox(title, text) {
+  const d = document.createElement('div');
+  d.className = 'warnbox';
+  const b = document.createElement('b'); b.textContent = title + ' ';
+  d.append(b, text);
+  return d;
+}
+function handsFreeWarning() {
+  return warnBox('Bluetooth hands-free mic.', `"${micLabel()}" is running in Bluetooth hands-free mode, which narrows the sound and ` +
+    `adds drop-outs that sound like blips. Everyone on your calls hears this. A wired or USB mic, or your laptop's own mic, will sound clearer.`);
+}
+let lastWarnKey = '';
+function renderMicWarnings() {
+  const clipping = performance.now() < clipShowUntil, hf = isHandsFree();
+  const key = `${hf}|${clipping}|${micLabel()}`;
+  if (key === lastWarnKey) return;
+  lastWarnKey = key;
+  const items = [];
+  if (hf) items.push(handsFreeWarning());
+  if (clipping) items.push(warnBox('Your mic is clipping.', 'Your voice is hitting the mic\'s maximum level and distorting. ' +
+    'Move back a little, or lower the microphone level in Windows sound settings.'));
+  $('micWarn').replaceChildren(...items);
+}
 
 // Rate the background-noise level (dBFS: 0 = loudest possible, -100 = silence).
 // Returns { label: 'text shown to user', level: 'good' | 'warn' | 'bad' }.
@@ -638,7 +683,7 @@ async function record() {
   ext = mime.includes('mp4') ? 'mp4' : 'webm';
   const recRemote = makeRecorder(call.remote, mime), recRaw = makeRecorder(localStream, mime);
   recRemote.r.start(1000); recRaw.r.start(1000);
-  recDbs = [];
+  recDbs = []; recClips = 0;
   setRecLight(true);
   $('recBtn').disabled = false;
   const t0 = performance.now(), samples = [];
@@ -731,6 +776,15 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
     cell('Avg audio bitrate', avg('aKbps') != null ? `${Math.round(avg('aKbps'))} kbps` : '–') +
     cell('Background noise', `${floor.toFixed(0)} dBFS ${rating.label ? `<span class="badge ${rating.level}">${rating.label}</span>` : ''}`) +
     cell('Voice vs. background', `${snr.toFixed(0)} dB ${snr >= 30 ? '(clear)' : snr >= 20 ? '(OK)' : '(voice gets lost)'}`);
+
+  // Problems found during this recording, in plain words. Nothing is shown when all is well.
+  const warns = [];
+  if (recClips >= 3) warns.push(warnBox('Your mic clipped during this recording.', 'Your voice hit the mic\'s maximum level ' +
+    `${recClips} times and distorted. Move back a little, or lower the microphone level in Windows sound settings.`));
+  if (snr < 20) warns.push(warnBox('Your voice is hard to pick out.', `It was only ${snr.toFixed(0)} dB louder than the background. ` +
+    'Move closer to the mic, or reduce the noise around you.'));
+  if (isHandsFree()) warns.push(handsFreeWarning());
+  $('sumWarn').replaceChildren(...warns);
 }
 
 function setAB(mode) {

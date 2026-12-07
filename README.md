@@ -13,6 +13,7 @@ Record a short clip of your camera and microphone and play back how you actually
 - **Live monitor:** hear and see yourself continuously through the chosen Teams tier, with an adjustable 0-4 s delay (Edge/Chrome). Wear headphones. If the monitor's playback starts leaking back into the mic (a feedback loop, heard as blips or repeating echoes), a message flags it and offers to stop monitoring (checked at delays of 0.5 s and up).
 - Recording starts the moment you press Record, with a red REC light on screen. Like a real call, the first ~30 s start at lower resolution and step up.
 - Live meter shows your mic level and room background noise.
+- **Mic warnings**, shown only when there's a problem: clipping (your voice hitting the mic's maximum and distorting), a voice that's hard to pick out from the background, and a Bluetooth headset mic in hands-free mode.
 - Play back "what they see & hear" against your original input at the same moment, or download either clip.
 
 Everything runs in your browser; nothing is uploaded. Works best in Edge or Chrome.
