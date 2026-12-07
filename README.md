@@ -7,7 +7,7 @@ Record a short clip of your camera and microphone and play back how you actually
 ## What it does
 
 - Pick your camera, microphone, playback speaker and resolution.
-- Pick a Teams bandwidth tier: Minimum (150 kbps, up to 240p), Recommended 1:1 (1,500 kbps), Recommended meeting (2,500 kbps) or Best performance (4,000 kbps). Figures are Microsoft's published upload requirements ([source](https://learn.microsoft.com/en-us/microsoftteams/prepare-network)). The clip goes through the browser's real-time call engine (WebRTC) at that bitrate.
+- Pick an app and bandwidth tier. Every preset uses only figures the vendor publishes (your upload): **Microsoft Teams** (Minimum 150 kbps up to 240p, Recommended 1:1 1,500 kbps, Recommended meeting 2,500 kbps, Best performance 4,000 kbps; [source](https://learn.microsoft.com/en-us/microsoftteams/prepare-network)), **Zoom** (600 kbps to 3.8 Mbps, audio 60 kbps; [source](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060748)), **Cisco Webex** (500 kbps / 1.5 Mbps / 3 Mbps; [source](https://help.webex.com/en-us/article/WBX22158)), and **Phone dial-in** (telephone band 300-3,400 Hz, ITU-T G.711, audio only). Where a vendor publishes no figure (Webex audio, Zoom and Webex frame rate), no limit is applied. Google Meet, FaceTime and Slack publish no bandwidth figures, so they have no presets. The clip goes through the browser's real-time call engine (WebRTC) at that bitrate.
 - Turn noise suppression, echo cancellation and auto gain on or off.
 - Set the test length (5 s to 10 min).
 - **Live monitor:** hear and see yourself continuously through the chosen Teams tier, with an adjustable 0-4 s delay (Edge/Chrome). Wear headphones.

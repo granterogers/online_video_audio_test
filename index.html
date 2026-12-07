@@ -86,7 +86,7 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 
     <section class="card">
       <h2>Call conditions</h2>
-      <label for="profile">Teams bandwidth tier (your upload)</label>
+      <label for="profile">App &amp; bandwidth tier (your upload)</label>
       <select id="profile"></select>
       <div class="hint" id="profileHint"></div>
       <label>Audio processing (what call apps apply)</label>
@@ -158,15 +158,35 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
 const $ = id => document.getElementById(id);
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-// Microsoft's published Teams bandwidth tiers (upload, kbps), from
-// https://learn.microsoft.com/en-us/microsoftteams/prepare-network
-// height: null means no cap below the camera ("up to 1080p"). Microsoft states "up to 30 fps"; it gives no
-// lower frame rate per tier, so none is imposed: the encoder drops frames itself when bitrate is short.
+// Every preset uses only figures the vendor publishes (your upload / "send" side, kbps).
+// A field the vendor does not publish is left null, and no limit is applied for it:
+//   height: null -> no resolution cap below the camera;  fps: null -> no frame-rate cap;
+//   audioKbps: null -> the browser's default audio bitrate.
+const SRC = {
+  teams: 'https://learn.microsoft.com/en-us/microsoftteams/prepare-network',
+  zoom:  'https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060748',
+  webex: 'https://help.webex.com/en-us/article/WBX22158',
+  g711:  'https://www.itu.int/rec/T-REC-G.711',
+};
 const PROFILES = {
-  min:     { name: 'Teams Minimum',                    videoKbps: 150,  height: 240,  fps: 30, audioKbps: 10, hint: 'Microsoft\'s minimum tier: video "up to 240p".' },
-  rec1:    { name: 'Teams Recommended (1:1 call)',     videoKbps: 1500, height: null, fps: 30, audioKbps: 58, hint: 'Microsoft\'s recommended tier for a 1:1 call: video "up to 1080p".' },
-  recMtg:  { name: 'Teams Recommended (meeting)',      videoKbps: 2500, height: null, fps: 30, audioKbps: 58, hint: 'Microsoft\'s recommended upload for a meeting: video "up to 1080p".' },
-  best:    { name: 'Teams Best performance',           videoKbps: 4000, height: null, fps: 30, audioKbps: 76, hint: 'Microsoft\'s best-performance tier: up to 1080p at 30 fps.' },
+  // Microsoft: video "up to 240p" at minimum, "up to 1080p" otherwise, "up to 30 fps".
+  min:      { group: 'Microsoft Teams', name: 'Teams Minimum',                videoKbps: 150,  height: 240,  fps: 30,   audioKbps: 10, src: SRC.teams, hint: 'Microsoft\'s minimum tier: video "up to 240p".' },
+  rec1:     { group: 'Microsoft Teams', name: 'Teams Recommended (1:1 call)', videoKbps: 1500, height: null, fps: 30,   audioKbps: 58, src: SRC.teams, hint: 'Microsoft\'s recommended tier for a 1:1 call: video "up to 1080p".' },
+  recMtg:   { group: 'Microsoft Teams', name: 'Teams Recommended (meeting)',  videoKbps: 2500, height: null, fps: 30,   audioKbps: 58, src: SRC.teams, hint: 'Microsoft\'s recommended upload for a meeting: video "up to 1080p".' },
+  best:     { group: 'Microsoft Teams', name: 'Teams Best performance',       videoKbps: 4000, height: null, fps: 30,   audioKbps: 76, src: SRC.teams, hint: 'Microsoft\'s best-performance tier: up to 1080p at 30 fps.' },
+  // Zoom: audio "60-80kbps" (the lower figure is used); no frame rates published.
+  zoomHq:   { group: 'Zoom',            name: 'Zoom 1:1, high quality',       videoKbps: 600,  height: null, fps: null, audioKbps: 60, src: SRC.zoom,  hint: 'Zoom\'s "high quality" 1:1 video. Zoom gives no resolution for this tier.' },
+  zoom720:  { group: 'Zoom',            name: 'Zoom 1:1, 720p HD',            videoKbps: 1200, height: 720,  fps: null, audioKbps: 60, src: SRC.zoom,  hint: 'Zoom\'s 720p HD 1:1 video.' },
+  zoomGHq:  { group: 'Zoom',            name: 'Zoom group, high quality',     videoKbps: 1000, height: null, fps: null, audioKbps: 60, src: SRC.zoom,  hint: 'Zoom\'s "high quality" group video (upload). Zoom gives no resolution for this tier.' },
+  zoomG720: { group: 'Zoom',            name: 'Zoom group, 720p HD',          videoKbps: 2600, height: 720,  fps: null, audioKbps: 60, src: SRC.zoom,  hint: 'Zoom\'s 720p HD group video (upload).' },
+  zoom1080: { group: 'Zoom',            name: 'Zoom 1080p HD (1:1 or group)', videoKbps: 3800, height: 1080, fps: null, audioKbps: 60, src: SRC.zoom,  hint: 'Zoom\'s 1080p HD video (upload).' },
+  // Webex: send figures; no resolution, frame rate or audio figure published.
+  webexSq:  { group: 'Cisco Webex',     name: 'Webex standard quality',       videoKbps: 500,  height: null, fps: null, audioKbps: null, src: SRC.webex, hint: 'Webex\'s "Standard Quality Video" (send). Webex publishes no resolution or audio figure.' },
+  webexHq:  { group: 'Cisco Webex',     name: 'Webex high quality',           videoKbps: 1500, height: null, fps: null, audioKbps: null, src: SRC.webex, hint: 'Webex\'s "High Quality Video" (send). Webex publishes no resolution or audio figure.' },
+  webexHd:  { group: 'Cisco Webex',     name: 'Webex high definition',        videoKbps: 3000, height: null, fps: null, audioKbps: null, src: SRC.webex, hint: 'Webex\'s "High Definition Video" (send). Webex publishes no resolution or audio figure.' },
+  // Telephone band per ITU-T G.711 (300-3,400 Hz, 64 kbit/s). Audio only.
+  pstn:     { group: 'Situations',      name: 'Phone dial-in (any app)',      videoKbps: 0, noVideo: true, height: null, fps: null, audioKbps: 64, band: [300, 3400], src: SRC.g711,
+              hint: 'How people who join the meeting by phone hear you: the telephone band, 300-3,400 Hz (ITU-T G.711). Audio only.' },
 };
 
 let localStream = null, audioCtx = null, meterSrc = null, analyser = null, meterRAF = 0;
@@ -176,12 +196,18 @@ let recording = false, stopRequested = false;
 let urls = { remote: null, raw: null }, blobs = { remote: null, raw: null }, ext = 'webm';
 
 // ---------- setup ----------
-for (const [k, p] of Object.entries(PROFILES)) $('profile').add(new Option(p.name, k));
+for (const [k, p] of Object.entries(PROFILES)) {
+  let g = [...$('profile').children].find(o => o.label === p.group);
+  if (!g) { g = document.createElement('optgroup'); g.label = p.group; $('profile').append(g); }
+  g.append(new Option(p.name, k));
+}
 $('profile').value = 'rec1';
 const showHint = () => {
   const p = PROFILES[$('profile').value];
-  $('profileHint').innerHTML = `${p.hint} ${p.videoKbps.toLocaleString()} kbps video, ${p.audioKbps} kbps audio. ` +
-    `<a href="https://learn.microsoft.com/en-us/microsoftteams/prepare-network" target="_blank" rel="noopener" style="color:var(--accent)">Source</a>`;
+  const video = p.noVideo ? 'No video' : `${p.videoKbps.toLocaleString()} kbps video`;
+  const audio = p.audioKbps ? `${p.audioKbps} kbps audio` : 'audio not published (browser default used)';
+  $('profileHint').innerHTML = `${p.hint} ${video}, ${audio}. ` +
+    `<a href="${p.src}" target="_blank" rel="noopener" style="color:var(--accent)">Source</a>`;
 };
 $('profile').onchange = showHint; showHint();
 
@@ -319,24 +345,48 @@ function rateNoiseFloor(db) {
 }
 
 // ---------- loopback "call" ----------
+// What actually goes into the call. Phone dial-in sends audio only, cut to the telephone band.
+function buildSendStream(stream, prof) {
+  if (!prof.band && !prof.noVideo) return { stream, cleanup() {} };
+  let audio = stream.getAudioTracks()[0], nodes = [];
+  if (prof.band && audio) {
+    const ctx = audioCtx ??= new AudioContext();
+    const src = ctx.createMediaStreamSource(new MediaStream([audio]));
+    // Two 2nd-order filters at each edge for a steeper, telephone-like cut-off.
+    const mk = (type, hz) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = hz; return b; };
+    const chain = [mk('highpass', prof.band[0]), mk('highpass', prof.band[0]), mk('lowpass', prof.band[1]), mk('lowpass', prof.band[1])];
+    const dest = ctx.createMediaStreamDestination();
+    chain.reduce((a, b) => a.connect(b), src).connect(dest);
+    nodes = [src, ...chain];
+    audio = dest.stream.getAudioTracks()[0];
+  }
+  const tracks = [audio, ...(prof.noVideo ? [] : stream.getVideoTracks())].filter(Boolean);
+  return {
+    stream: new MediaStream(tracks),
+    cleanup() { nodes.forEach(n => n.disconnect()); if (prof.band) audio?.stop(); },
+  };
+}
+
 async function makeLoopback(stream, prof) {
+  const send = buildSendStream(stream, prof);
   const pc1 = new RTCPeerConnection(), pc2 = new RTCPeerConnection();
   pc1.onicecandidate = e => e.candidate && pc2.addIceCandidate(e.candidate).catch(() => {});
   pc2.onicecandidate = e => e.candidate && pc1.addIceCandidate(e.candidate).catch(() => {});
   const remote = new MediaStream();
-  const want = stream.getTracks().length;
+  const want = send.stream.getTracks().length;
   const gotTracks = new Promise(res => pc2.ontrack = e => { remote.addTrack(e.track); if (remote.getTracks().length === want) res(); });
-  stream.getTracks().forEach(t => pc1.addTrack(t, stream));
+  send.stream.getTracks().forEach(t => pc1.addTrack(t, send.stream));
   const offer = await pc1.createOffer();
   await pc1.setLocalDescription(offer); await pc2.setRemoteDescription(offer);
   const answer = await pc2.createAnswer();
   await pc2.setLocalDescription(answer); await pc1.setRemoteDescription(answer);
   await applyLimits(pc1, prof);
   await gotTracks;
-  return { pc1, pc2, remote };
+  return { pc1, pc2, remote, prof, close() { pc1.close(); pc2.close(); send.cleanup(); } };
 }
 
-// Cap what the sending side may use, per the chosen Teams tier. Safe to call again on a running call.
+// Cap what the sending side may use, per the chosen preset. Safe to call again on a running call.
+// A figure the vendor doesn't publish (null) removes the cap rather than inventing one.
 async function applyLimits(pc, prof) {
   for (const s of pc.getSenders()) {
     if (!s.track) continue;
@@ -345,10 +395,12 @@ async function applyLimits(pc, prof) {
     const enc = p.encodings[0];
     if (s.track.kind === 'video') {
       enc.maxBitrate = prof.videoKbps * 1000;
-      enc.maxFramerate = prof.fps;
+      if (prof.fps) enc.maxFramerate = prof.fps; else delete enc.maxFramerate;
       enc.scaleResolutionDownBy = prof.height ? Math.max(1, (s.track.getSettings().height || 720) / prof.height) : 1;
-    } else {
+    } else if (prof.audioKbps) {
       enc.maxBitrate = prof.audioKbps * 1000;
+    } else {
+      delete enc.maxBitrate;
     }
     try { await s.setParameters(p); } catch (e) { console.warn('setParameters failed', e); }
   }
@@ -433,7 +485,7 @@ async function startMonitor() {
 function stopMonitor() {
   if (!mon) return;
   clearInterval(mon.timer);
-  mon.call.pc1.close(); mon.call.pc2.close();
+  mon.call.close();
   mon = null;
   const v = $('remoteLive');
   v.srcObject = null; v.muted = true;
@@ -445,11 +497,19 @@ function stopMonitor() {
 }
 
 $('monBtn').onclick = () => mon ? stopMonitor() : startMonitor();
-$('profile').addEventListener('change', () => mon && applyLimits(mon.call.pc1, PROFILES[$('profile').value]));
+$('profile').addEventListener('change', () => {
+  if (!mon) return;
+  const next = PROFILES[$('profile').value], cur = mon.call.prof;
+  // Switching to or from phone dial-in changes what is sent, so the monitor call is rebuilt.
+  if (!!next.band !== !!cur.band || !!next.noVideo !== !!cur.noVideo) { stopMonitor(); startMonitor(); }
+  else { mon.call.prof = next; applyLimits(mon.call.pc1, next); }
+});
 
 // ---------- recording ----------
+// WebM first: the call changes resolution mid-clip as it adapts. VP8/VP9 carry the new size in the stream,
+// but MP4 (avc1) stores one size up front, so the clip fails to decode at the first change.
 function pickMime() {
-  return ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+  return ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
     .find(m => MediaRecorder.isTypeSupported(m)) || '';
 }
 function makeRecorder(stream, mime) {
@@ -489,7 +549,7 @@ function goalHeight(prof) {
 // Wait until it reaches the tier's resolution, or stops improving for 20 s (the link can't carry more),
 // so the clip shows the steady state rather than the start of a call.
 async function warmUp(pc, prof, onProgress) {
-  if (!localStream.getVideoTracks().length) return;
+  if (!localStream.getVideoTracks().length || prof.noVideo) return;
   const goal = goalHeight(prof), t0 = performance.now();
   let best = 0, bestAt = t0;
   while (!skipWarm && !stopRequested) {
@@ -526,7 +586,7 @@ async function record() {
     `Calls start at low resolution and step up; recording starts once it settles.`);
   warming = false;
   if (stopRequested) {
-    call.pc1.close(); call.pc2.close();
+    call.close();
     $('remoteLive').srcObject = null; $('remoteEmpty').style.display = 'flex';
     $('remoteEmpty').textContent = 'Starts when you record or monitor';
     $('stats').textContent = ''; lockUi(false); return;
@@ -561,7 +621,7 @@ async function record() {
 
   recRemote.r.stop(); recRaw.r.stop();
   const [bRemote, bRaw] = await Promise.all([recRemote.done, recRaw.done]);
-  call.pc1.close(); call.pc2.close();
+  call.close();
   $('remoteLive').srcObject = null;
   $('remoteEmpty').style.display = 'flex'; $('remoteEmpty').textContent = 'Starts when you record or monitor';
   const dbs = recDbs; recDbs = null;
@@ -573,17 +633,35 @@ async function record() {
 
 // ---------- playback ----------
 let abMode = 'remote';
+
+// Browser-recorded WebM has no duration in its header, so the seek bar can't be dragged.
+// Seeking far past the end makes the browser scan the file and learn the real duration.
+function loadClip(p, url, atTime = 0) {
+  return new Promise(resolve => {
+    p.src = url;
+    p.addEventListener('loadedmetadata', () => {
+      const finish = () => { p.currentTime = Math.min(atTime, p.duration || 0); resolve(); };
+      if (isFinite(p.duration)) return finish();
+      p.addEventListener('durationchange', function on() {
+        if (!isFinite(p.duration)) return;
+        p.removeEventListener('durationchange', on);
+        finish();
+      });
+      p.currentTime = 1e101;
+    }, { once: true });
+  });
+}
+
 function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   Object.values(urls).forEach(u => u && URL.revokeObjectURL(u));
   blobs = { remote: bRemote, raw: bRaw };
   urls = { remote: URL.createObjectURL(bRemote), raw: URL.createObjectURL(bRaw) };
   abMode = 'remote';
-  $('player').src = urls.remote;
   $('abRemote').classList.add('on'); $('abRaw').classList.remove('on');
   if ($('spk').value) $('player').setSinkId?.($('spk').value).catch(() => {});
   $('playCard').hidden = false;
   $('playCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('player').play().catch(() => {});
+  loadClip($('player'), urls.remote).then(() => $('player').play().catch(() => {}));
 
   const avg = k => { const v = samples.map(s => s[k]).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const last = samples.filter(s => s.w).at(-1);
@@ -591,7 +669,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   const snr = voice - floor;
   const cell = (t, v, cls = '') => `<div><small>${t}</small><span class="${cls}">${v}</span></div>`;
   $('summary').innerHTML =
-    cell('Teams tier', prof.name) +
+    cell('Preset', prof.name) +
     (last ? cell('Video they got', `${last.w}×${last.h} @ ${Math.round(avg('fps') || 0)} fps`) : cell('Video', 'Audio only')) +
     cell('Avg video bitrate', avg('vKbps') != null ? `${Math.round(avg('vKbps'))} kbps` : '–') +
     cell('Avg audio bitrate', avg('aKbps') != null ? `${Math.round(avg('aKbps'))} kbps` : '–') +
@@ -603,8 +681,7 @@ function setAB(mode) {
   if (mode === abMode || !urls[mode]) return;
   const p = $('player'), t = p.currentTime, playing = !p.paused;
   abMode = mode;
-  p.src = urls[mode];
-  p.addEventListener('loadedmetadata', () => { p.currentTime = t; if (playing) p.play().catch(() => {}); }, { once: true });
+  loadClip(p, urls[mode], t).then(() => { if (playing) p.play().catch(() => {}); });
   $('abRemote').classList.toggle('on', mode === 'remote');
   $('abRaw').classList.toggle('on', mode === 'raw');
 }
