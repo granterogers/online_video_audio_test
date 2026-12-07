@@ -109,8 +109,16 @@ button.rec{background:var(--rec);border-color:var(--rec);color:#fff;font-weight:
       <h2>Live</h2>
       <div class="tiles">
         <div class="tile"><video id="preview" class="mirror" autoplay muted playsinline></video><span class="tag">You (your view, mirrored)</span><div class="empty" id="previewEmpty">Camera is off</div></div>
-        <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see (live during test)</span><div class="empty" id="remoteEmpty">Starts when you record</div></div>
+        <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see (live)</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
+      <div class="row">
+        <button id="monBtn" disabled>▶ Live monitor (hear &amp; see yourself)</button>
+        <label for="delay" style="margin:0">Delay</label>
+        <input type="range" id="delay" min="0" max="4" step="0.25" value="1" style="flex:1;min-width:140px">
+        <b id="delayVal" style="min-width:48px">1.00 s</b>
+      </div>
+      <div class="hint">Plays you back continuously through the selected Teams tier. <b>Wear headphones</b>: through speakers, your delayed voice feeds back into the mic.</div>
+      <div class="stats" id="monStats"></div>
       <div class="meter"><div class="fill" id="meterFill"></div><div class="floor" id="meterFloor" title="Background noise level"></div></div>
       <div class="readouts">
         <span>Mic level: <b id="lvl">–</b></span>
@@ -213,6 +221,8 @@ function constraints() {
 
 async function openDevices() {
   $('err').textContent = '';
+  const wasMonitoring = !!mon;
+  stopMonitor();
   if (localStream) localStream.getTracks().forEach(t => t.stop());
   try {
     localStream = await navigator.mediaDevices.getUserMedia(constraints());
@@ -220,14 +230,17 @@ async function openDevices() {
     localStream = null;
     $('err').textContent = `Couldn't open the device: ${e.message || e.name}. Another app (Teams, Zoom) may be using it. Close that app, or pick a different device.`;
     $('recBtn').disabled = true;
+    $('monBtn').disabled = true;
     return;
   }
   $('preview').srcObject = localStream;
   $('previewEmpty').style.display = localStream.getVideoTracks().length ? 'none' : 'flex';
   $('startBtn').textContent = 'Restart devices';
   $('recBtn').disabled = false;
+  $('monBtn').disabled = false;
   await listDevices();
   startMeter(localStream);
+  if (wasMonitoring) startMonitor();
 }
 
 async function listDevices() {
@@ -249,7 +262,7 @@ navigator.mediaDevices.addEventListener('devicechange', () => localStream && lis
 
 $('startBtn').onclick = openDevices;
 ['cam', 'mic', 'res', 'ns', 'ec', 'agc'].forEach(id => $(id).addEventListener('change', () => localStream && !recording && openDevices()));
-$('spk').onchange = () => $('player').setSinkId?.($('spk').value).catch(e => $('err').textContent = e.message);
+$('spk').onchange = () => ['player', 'remoteLive'].forEach(id => $(id).setSinkId?.($('spk').value).catch(e => $('err').textContent = e.message));
 
 // ---------- level meter & noise floor ----------
 const dbToPct = db => Math.max(0, Math.min(100, (db + 80) / 80 * 100));   // -80 dBFS..0 dBFS -> 0..100 %
@@ -318,7 +331,14 @@ async function makeLoopback(stream, prof) {
   await pc1.setLocalDescription(offer); await pc2.setRemoteDescription(offer);
   const answer = await pc2.createAnswer();
   await pc2.setLocalDescription(answer); await pc1.setRemoteDescription(answer);
-  for (const s of pc1.getSenders()) {
+  await applyLimits(pc1, prof);
+  await gotTracks;
+  return { pc1, pc2, remote };
+}
+
+// Cap what the sending side may use, per the chosen Teams tier. Safe to call again on a running call.
+async function applyLimits(pc, prof) {
+  for (const s of pc.getSenders()) {
     if (!s.track) continue;
     const p = s.getParameters();
     if (!p.encodings?.length) p.encodings = [{}];
@@ -332,24 +352,100 @@ async function makeLoopback(stream, prof) {
     }
     try { await s.setParameters(p); } catch (e) { console.warn('setParameters failed', e); }
   }
-  await gotTracks;
-  return { pc1, pc2, remote };
 }
 
 async function readStats(pc, prev) {
   const st = await pc.getStats(), now = performance.now(), o = { t: now };
   st.forEach(r => {
     if (r.type !== 'inbound-rtp') return;
-    if (r.kind === 'video') Object.assign(o, { w: r.frameWidth, h: r.frameHeight, fps: r.framesPerSecond, vB: r.bytesReceived });
-    if (r.kind === 'audio') o.aB = r.bytesReceived;
+    if (r.kind === 'video') Object.assign(o, { w: r.frameWidth, h: r.frameHeight, fps: r.framesPerSecond, vB: r.bytesReceived, vJb: r.jitterBufferDelay, vJn: r.jitterBufferEmittedCount });
+    if (r.kind === 'audio') Object.assign(o, { aB: r.bytesReceived, aJb: r.jitterBufferDelay, aJn: r.jitterBufferEmittedCount });
   });
   if (prev) {
     const dt = (now - prev.t) / 1000;
     o.vKbps = o.vB != null ? (o.vB - prev.vB) * 8 / 1000 / dt : null;
     o.aKbps = o.aB != null ? (o.aB - prev.aB) * 8 / 1000 / dt : null;
+    // Average time each frame / audio sample waited in the receive buffer over the last interval.
+    const jb = (d, n, pd, pn) => d != null && pd != null && n > pn ? (d - pd) / (n - pn) : null;
+    o.vDelay = jb(o.vJb, o.vJn, prev.vJb, prev.vJn);
+    o.aDelay = jb(o.aJb, o.aJn, prev.aJb, prev.aJn);
   }
   return o;
 }
+
+// ---------- live monitor ----------
+let mon = null;   // { call, timer, prev }
+const canDelay = typeof RTCRtpReceiver !== 'undefined' && 'jitterBufferTarget' in RTCRtpReceiver.prototype;
+if (!canDelay) {
+  $('delay').disabled = true;
+  $('delayVal').textContent = 'n/a';
+  $('delay').title = 'Adjustable delay needs Edge or Chrome';
+}
+
+function setMonitorDelay() {
+  const sec = +$('delay').value;
+  if (canDelay) $('delayVal').textContent = `${sec.toFixed(2)} s`;
+  if (!mon || !canDelay) return;
+  for (const r of mon.call.pc2.getReceivers()) {
+    try { r.jitterBufferTarget = sec * 1000; } catch (e) { console.warn('jitterBufferTarget failed', e); }
+  }
+}
+$('delay').oninput = setMonitorDelay;
+
+async function startMonitor() {
+  if (!localStream || recording || mon) return;
+  $('monBtn').disabled = true;
+  let call;
+  try {
+    call = await makeLoopback(localStream, PROFILES[$('profile').value]);
+  } catch (e) {
+    $('monStats').textContent = 'Could not start the live monitor: ' + e.message;
+    $('monBtn').disabled = false;
+    return;
+  }
+  const m = mon = { call, prev: null, t0: performance.now() };
+  setMonitorDelay();
+  const v = $('remoteLive');
+  v.srcObject = call.remote;
+  v.muted = false;
+  if ($('spk').value) v.setSinkId?.($('spk').value).catch(() => {});
+  v.play().catch(() => {});
+  $('remoteEmpty').style.display = call.remote.getVideoTracks().length ? 'none' : 'flex';
+  if (!call.remote.getVideoTracks().length) $('remoteEmpty').textContent = 'Audio only';
+  $('monBtn').textContent = '■ Stop live monitor';
+  $('monBtn').disabled = false;
+  $('recBtn').disabled = true;
+  m.timer = setInterval(async () => {
+    const s = await readStats(call.pc2, m.prev);
+    if (mon !== m) return;
+    if (m.prev) {
+      const delay = s.vDelay ?? s.aDelay;
+      $('monStats').textContent =
+        (s.w ? `${s.w}×${s.h} · ${Math.round(s.fps || 0)} fps · ${Math.round(s.vKbps)} kbps video · ` : 'Audio only · ') +
+        `${Math.round(s.aKbps)} kbps audio` + (delay != null ? ` · measured delay ${delay.toFixed(2)} s` : '') +
+        (s.h && s.h < goalHeight(PROFILES[$('profile').value]) * 0.95 && performance.now() - m.t0 < 60000
+          ? ' · still ramping up (calls start low and improve over ~30 s)' : '');
+    }
+    m.prev = s;
+  }, 1000);
+}
+
+function stopMonitor() {
+  if (!mon) return;
+  clearInterval(mon.timer);
+  mon.call.pc1.close(); mon.call.pc2.close();
+  mon = null;
+  const v = $('remoteLive');
+  v.srcObject = null; v.muted = true;
+  $('remoteEmpty').style.display = 'flex';
+  $('remoteEmpty').textContent = 'Starts when you record or monitor';
+  $('monBtn').textContent = '▶ Live monitor (hear & see yourself)';
+  $('monStats').textContent = '';
+  $('recBtn').disabled = !localStream;
+}
+
+$('monBtn').onclick = () => mon ? stopMonitor() : startMonitor();
+$('profile').addEventListener('change', () => mon && applyLimits(mon.call.pc1, PROFILES[$('profile').value]));
 
 // ---------- recording ----------
 function pickMime() {
@@ -373,13 +469,39 @@ async function countdown(n) {
 
 function lockUi(on) {
   recording = on;
-  ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur'].forEach(id => $(id).disabled = on);
+  ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn'].forEach(id => $(id).disabled = on);
   [...$('durChips').children].forEach(b => b.disabled = on);
   $('recBtn').textContent = on ? '■ Stop' : '● Record test';
   $('recBtn').classList.toggle('rec', true);
 }
 
-$('recBtn').onclick = () => recording ? (stopRequested = true) : record();
+$('recBtn').onclick = () => !recording ? record() : warming ? (skipWarm = true) : (stopRequested = true);
+let warming = false, skipWarm = false;
+
+// The resolution a tier can reach with this camera.
+function goalHeight(prof) {
+  const camH = localStream?.getVideoTracks()[0]?.getSettings().height || 720;
+  return Math.min(camH, prof.height || camH);
+}
+
+// The call engine sends low resolution at first and steps up over the first ~30 s (measured in Edge:
+// 270p -> 360p at ~16 s -> 540p at ~20 s -> 720p at ~30 s, with full bitrate after ~4 s).
+// Wait until it reaches the tier's resolution, or stops improving for 20 s (the link can't carry more),
+// so the clip shows the steady state rather than the start of a call.
+async function warmUp(pc, prof, onProgress) {
+  if (!localStream.getVideoTracks().length) return;
+  const goal = goalHeight(prof), t0 = performance.now();
+  let best = 0, bestAt = t0;
+  while (!skipWarm && !stopRequested) {
+    await new Promise(r => setTimeout(r, 1000));
+    let w = 0, h = 0;
+    (await pc.getStats()).forEach(r => { if (r.type === 'outbound-rtp' && r.kind === 'video') { w = r.frameWidth || 0; h = r.frameHeight || 0; } });
+    const now = performance.now();
+    if (h > best) { best = h; bestAt = now; }
+    onProgress(w, h, goal, (now - t0) / 1000);
+    if (h >= goal * 0.95 || now - bestAt > 20000 || now - t0 > 60000) return;
+  }
+}
 
 async function record() {
   if (!localStream) return;
@@ -397,7 +519,20 @@ async function record() {
   $('remoteLive').srcObject = call.remote;
   $('remoteEmpty').style.display = call.remote.getVideoTracks().length ? 'none' : 'flex';
   if (!call.remote.getVideoTracks().length) $('remoteEmpty').textContent = 'Audio only';
-  $('stats').textContent = 'Get ready… (the call engine is warming up, like a real call does)';
+  warming = true; skipWarm = false;
+  $('recBtn').textContent = 'Skip warm-up'; $('recBtn').disabled = false;
+  await warmUp(call.pc1, prof, (w, h, goal, sec) => $('stats').textContent =
+    `Warming up the call: sending ${w}×${h}, heading for ${goal}p (${Math.round(sec)} s). ` +
+    `Calls start at low resolution and step up; recording starts once it settles.`);
+  warming = false;
+  if (stopRequested) {
+    call.pc1.close(); call.pc2.close();
+    $('remoteLive').srcObject = null; $('remoteEmpty').style.display = 'flex';
+    $('remoteEmpty').textContent = 'Starts when you record or monitor';
+    $('stats').textContent = ''; lockUi(false); return;
+  }
+  $('recBtn').textContent = '■ Stop'; $('recBtn').disabled = true;
+  $('stats').textContent = 'Get ready…';
   await countdown(3);
   $('recBtn').disabled = false;
 
@@ -428,7 +563,7 @@ async function record() {
   const [bRemote, bRaw] = await Promise.all([recRemote.done, recRaw.done]);
   call.pc1.close(); call.pc2.close();
   $('remoteLive').srcObject = null;
-  $('remoteEmpty').style.display = 'flex'; $('remoteEmpty').textContent = 'Starts when you record';
+  $('remoteEmpty').style.display = 'flex'; $('remoteEmpty').textContent = 'Starts when you record or monitor';
   const dbs = recDbs; recDbs = null;
   lockUi(false);
   $('prog').style.width = '0'; syncDur();

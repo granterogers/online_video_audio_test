@@ -10,6 +10,8 @@ Record a short clip of your camera and microphone and play back how you actually
 - Pick a Teams bandwidth tier: Minimum (150 kbps, up to 240p), Recommended 1:1 (1,500 kbps), Recommended meeting (2,500 kbps) or Best performance (4,000 kbps). Figures are Microsoft's published upload requirements ([source](https://learn.microsoft.com/en-us/microsoftteams/prepare-network)). The clip goes through the browser's real-time call engine (WebRTC) at that bitrate.
 - Turn noise suppression, echo cancellation and auto gain on or off.
 - Set the test length (5 s to 10 min).
+- **Live monitor:** hear and see yourself continuously through the chosen Teams tier, with an adjustable 0-4 s delay (Edge/Chrome). Wear headphones.
+- Recording waits for the call to warm up first: a call starts at low resolution and steps up over the first 30-45 s, so the clip shows the steady state (you can skip it).
 - Live meter shows your mic level and room background noise.
 - Play back "what they see & hear" against your original input at the same moment, or download either clip.
 
