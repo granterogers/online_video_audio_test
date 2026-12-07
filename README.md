@@ -11,7 +11,7 @@ Record a short clip of your camera and microphone and play back how you actually
 - Turn noise suppression, echo cancellation and auto gain on or off.
 - Set the test length (5 s to 10 min).
 - **Live monitor:** hear and see yourself continuously through the chosen Teams tier, with an adjustable 0-4 s delay (Edge/Chrome). Wear headphones.
-- Recording waits for the call to warm up first: a call starts at low resolution and steps up over the first 30-45 s, so the clip shows the steady state (you can skip it).
+- Recording starts the moment you press Record, with a red REC light on screen. Like a real call, the first ~30 s start at lower resolution and step up.
 - Live meter shows your mic level and room background noise.
 - Play back "what they see & hear" against your original input at the same moment, or download either clip.
 
