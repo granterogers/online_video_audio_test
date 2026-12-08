@@ -21,25 +21,27 @@ real-time call engine the apps use, at the bandwidth the vendors publish, and le
 
 ## Use it in four steps
 
-1. **Input settings:** turn on your camera and mic, and pick the camera, microphone, speaker and resolution you'll use
-   on calls. Once the camera is on, this folds down to one line naming your devices; click it to change them.
+1. **Input settings:** start here. The red **Turn on camera & mic** button turns green once they're on. Pick the
+   camera, microphone, speaker and resolution you'll use on calls. The resolution list only offers sizes your camera
+   can actually give (up to 1080p, the most any of the apps sends) and marks the one it's sending now. A line
+   underneath shows the camera's largest size and its frame rate. Once the camera is on, this folds down to one line
+   naming your devices and resolution; click it to change them.
 2. **Call:** pick the app from the Teams, Zoom, Webex or Phone tabs, then its bandwidth tier and the network quality.
    That app's audio processing sits right underneath, with a one-line note on what the app does to your voice by default.
 3. **Record** a test from 15 seconds to 10 minutes. A REC light shows while it runs.
 4. **Watch back** what they saw and heard, and flip to your original input at the same moment to compare.
 
-<img src="docs/overview.jpg" alt="The Call Check screen: input settings, call and a large live view on the left, the Checks panel on the right" width="100%">
+<img src="docs/overview.jpg" alt="The Call Check screen: input settings, call and a large live view on the left, the Diagnostics panel on the right" width="100%">
 
 On a laptop or desktop the whole page fits the window, with no scrolling. The steps run down the left, and the live
 view takes whatever room is left, staying 16:9. Watch back takes the live view's place once you've recorded, with a
-button to go back. On the right, the **Checks** panel shows how you're coming across right now, one row per
+button to go back. On the right, the **Diagnostics** panel shows how you're coming across right now, one row per
 reading, each with a green, amber or red dot: lighting, framing, mic level, background noise, upload, download, round
-trip, jitter and speaker echo. Its heading counts anything that needs fixing. On a narrower screen Checks moves under
+trip, jitter and speaker echo. Its heading counts anything that needs fixing. On a narrower screen Diagnostics moves under
 the live view, and on a phone everything stacks.
 
 Each section has its own colour so you can find it at a glance: input settings are cyan, the call is violet, live view
-and watch back are blue, and Checks is pink. The numbered steps in the header use the same colours. None of them is
-green, amber or red, so they never get confused with the readings' dots.
+and watch back are blue, and Diagnostics is yellow. The numbered steps in the header use the same colours.
 
 Your own preview isn't mirrored, so you see what the other side sees. Turn on **Mirror my view** if you prefer the
 mirror image; it only changes your preview, never what's sent.
@@ -101,7 +103,7 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 ### Your real connection, checked automatically
 
 As soon as the page opens, Call Check measures your actual upload, download, round trip and jitter in the background (idle, and while uploading, which is what a
-call does) with Cloudflare's open-source speed test engine. The Checks panel gives one verdict for the tier you picked
+call does) with Cloudflare's open-source speed test engine. The Diagnostics panel gives one verdict for the tier you picked
 (good, unsteady, slow round trip, or too slow for this tier), and a dot on each reading:
 
 - **Upload:** green if it carries the tier's published figure, red if not (the app would drop to lower quality than this test shows).

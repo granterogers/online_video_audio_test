@@ -23,8 +23,8 @@
   --line:rgba(140,180,240,.14); --line2:rgba(140,180,240,.32);
   --text:#fff; --muted:#9db4d8; --accent:#2b6ff0; --accent-hi:#6ea8ff; --bad:#cfe3ff; --good:#fff; --warn:#8cc8ff; --rec:#1a5fd8;
   --ease:cubic-bezier(.2,.8,.2,1); --r:12px;
-  /* one colour per section, kept clear of the green / amber / red used for readings */
-  --c-input:#22d3ee; --c-call:#a78bfa; --c-live:#60a5fa; --c-checks:#e879f9; --hue:var(--accent-hi);
+  /* one colour per section */
+  --c-input:#22d3ee; --c-call:#a78bfa; --c-live:#60a5fa; --c-checks:#fde047; --hue:var(--accent-hi);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -51,7 +51,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,20,36,.82);backdrop-f
 .step:disabled{opacity:.45}
 .ver{color:var(--muted);font-size:.75rem;border:1px solid var(--line);padding:3px 10px;border-radius:999px}
 
-/* ---------- layout: the steps on the left | Checks on the right ---------- */
+/* ---------- layout: the steps on the left | Diagnostics on the right ---------- */
 /* On a desktop screen the page fits the window with no scrolling: the live view (or watch back) takes
    whatever height is left, keeping 16:9. Narrow or short screens fall back to a normal scrolling page. */
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12px 20px 14px;max-width:1720px;margin:auto;align-items:start}
@@ -208,6 +208,11 @@ button:active:not(:disabled){transform:translateY(0) scale(.98)}
 button:disabled{opacity:.4;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 button.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var(--accent-hi)}
+/* the one place to start: red while the camera & mic are off, green once they're on */
+button.power{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600}
+button.power:hover:not(:disabled){background:#ef4444;border-color:#ef4444}
+button.power.on{background:#15803d;border-color:#15803d}
+button.power.on:hover:not(:disabled){background:#16a34a;border-color:#16a34a}
 button.wide{width:100%;padding:12px 16px;font-size:.9375rem}
 button.ghost.active{background:rgba(43,111,240,.18);border-color:var(--accent);color:#fff}
 .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
@@ -317,7 +322,7 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
     <a class="ver" href="https://github.com/granterogers/online_video_audio_test#accuracy" target="_blank" rel="noopener">How accurate is this?</a>
-    <span class="ver" id="ver">v1.21.0</span>
+    <span class="ver" id="ver">v1.22.0</span>
   </div>
 </header>
 
@@ -332,16 +337,15 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
         <div><label for="mic">Microphone</label><select id="mic"><option value="">Default microphone</option></select></div>
         <div><label for="spk">Speaker / headset</label><select id="spk"><option value="">System default</option></select></div>
         <div><label for="res">Resolution</label><select id="res">
-          <option value="1080" selected>1080p</option>
-          <option value="720">720p</option>
-          <option value="480">480p</option>
+          <option value="">Best your camera offers</option>
         </select></div>
       </div>
       <div class="row tight">
-        <button class="primary" id="startBtn">Turn on camera &amp; mic</button>
+        <button class="power" id="startBtn">Turn on camera &amp; mic</button>
         <label class="check inline"><span>Mirror my view</span><input type="checkbox" id="mirror"></label>
         <span class="hint" style="margin:0">Mirroring only flips your own preview, never what's sent.</span>
       </div>
+      <div class="hint" id="camInfo"></div>
     </section>
 
     <!-- The call being emulated: app, tier, network and that app's audio processing together -->
@@ -368,7 +372,7 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
       <h2><i class="num">3</i>Live view &amp; record<button class="small headBtn" id="watchBtn" hidden>Watch back ▸</button></h2>
       <div class="tiles">
         <div class="tile"><video id="preview" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">Your camera</span><span class="recLight" hidden>REC</span>
-          <div class="empty" id="previewEmpty">Camera is off<button class="primary" id="startBtn2">Turn on camera &amp; mic</button></div></div>
+          <div class="empty" id="previewEmpty">Camera is off.<br>Turn it on in Input settings above.</div></div>
         <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
       <div class="liveBar">
@@ -419,11 +423,11 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
     </section>
   </div>
 
-  <!-- Checks: one module for how you're coming across -->
-  <aside class="panel" id="statPanel" aria-label="Checks">
+  <!-- Diagnostics: one module for how you're coming across -->
+  <aside class="panel" id="statPanel" aria-label="Diagnostics">
     <div class="panelHead">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-      <span class="ptitle">Checks</span>
+      <span class="ptitle">Diagnostics</span>
       <span class="badge" id="statusCount">–</span>
     </div>
     <div class="panelBody">
@@ -606,7 +610,8 @@ if (!('setSinkId' in HTMLMediaElement.prototype)) {
 
 // ---------- devices ----------
 function constraints() {
-  const cam = $('cam').value, mic = $('mic').value, h = +$('res').value;
+  // No choice yet ("Best your camera offers") asks for 1080p, the most any of the apps sends; the camera gives what it can.
+  const cam = $('cam').value, mic = $('mic').value, h = +$('res').value || 1080;
   return {
     video: cam === 'none' ? false : {
       deviceId: cam ? { exact: cam } : undefined,
@@ -632,12 +637,13 @@ async function openDevices() {
     $('err').textContent = `Couldn't open the device: ${e.message || e.name}. Another app (Teams, Zoom) may be using it. Close that app, or pick a different device.`;
     $('recBtn').disabled = true;
     $('monBtn').disabled = true;
+    setPower(false);
     return;
   }
   $('preview').srcObject = localStream;
   $('previewEmpty').style.display = localStream.getVideoTracks().length ? 'none' : 'flex';
-  $('startBtn').textContent = 'Restart devices';
-  $('startBtn').classList.remove('primary');
+  setPower(true);
+  syncRes();
   setStep(2);
   if (!devFoldedOnce) { devFoldedOnce = true; setFolded($('devCard'), true); }
   $('recBtn').disabled = false;
@@ -666,10 +672,37 @@ async function listDevices() {
 }
 navigator.mediaDevices.addEventListener('devicechange', () => localStream && listDevices());
 let devFoldedOnce = false;
-const showDevSummary = () => { $('devSummary').textContent = [$('cam'), $('mic')].map(s => s.selectedOptions[0]?.text).filter(Boolean).join(' · '); };
+const showDevSummary = () => {
+  const s = localStream?.getVideoTracks()[0]?.getSettings();
+  $('devSummary').textContent = [$('cam').selectedOptions[0]?.text, s?.height && `${s.width}×${s.height}`, $('mic').selectedOptions[0]?.text].filter(Boolean).join(' · ');
+};
+
+// Red until the camera & mic are on, then green. Clicking it again reconnects them.
+function setPower(on) {
+  const b = $('startBtn');
+  b.classList.toggle('on', on);
+  b.textContent = on ? '✓ Camera & mic on' : 'Turn on camera & mic';
+  b.title = on ? 'Click to reconnect your camera and mic' : '';
+}
+
+// The resolution list only offers what this camera can give, and shows what it is sending right now.
+// getCapabilities() reports the camera's largest size; the browser can scale down from it, so every
+// step up to that size is real. Steps above 1080p are left out: none of the apps sends more than 1080p.
+const RES_STEPS = [1080, 720, 540, 480, 360];
+function syncRes() {
+  const sel = $('res'), t = localStream?.getVideoTracks()[0];
+  sel.innerHTML = '';
+  if (!t) { sel.add(new Option('No camera', '')); $('camInfo').textContent = ''; return; }
+  const s = t.getSettings(), caps = t.getCapabilities?.() || {};
+  const maxH = Math.max(caps.height?.max || 0, s.height || 0), maxW = Math.max(caps.width?.max || 0, s.width || 0);
+  const steps = RES_STEPS.filter(h => h <= maxH);
+  if (s.height && !steps.includes(s.height)) steps.push(s.height);
+  steps.sort((a, b) => b - a).forEach(h => sel.add(new Option(h === s.height ? `${h}p (${s.width}×${s.height}, now)` : `${h}p`, h)));
+  sel.value = s.height || '';
+  $('camInfo').textContent = `Your camera gives up to ${maxW}×${maxH}. Sending ${s.width}×${s.height} at ${Math.round(s.frameRate || 0)} fps.`;
+}
 
 $('startBtn').onclick = openDevices;
-$('startBtn2').onclick = openDevices;
 // Mirroring only flips your own preview; remembered between visits.
 const applyMirror = () => { $('preview').classList.toggle('mirror', $('mirror').checked); localStorage.setItem('callcheck.mirror', $('mirror').checked ? '1' : '0'); if (lookHist.length) renderLook(); };
 $('mirror').checked = localStorage.getItem('callcheck.mirror') === '1';
@@ -826,10 +859,12 @@ function measureLook() {
   const px = lookCtx.getImageData(0, 0, LOOK.w, LOOK.h).data;
   let face = null;
   if (faceDet) {
-    const best = faceDet.detectForVideo(v, performance.now()).detections
+    // Find the face in the same fixed-size snapshot, not the live video: after a resolution change the
+    // detector would otherwise keep answering in the old frame size and put the box in the wrong place.
+    const best = faceDet.detectForVideo(lookCtx.canvas, performance.now()).detections
       .sort((a, b) => (b.categories?.[0]?.score ?? 0) - (a.categories?.[0]?.score ?? 0))[0];
     const b = best?.boundingBox;
-    if (b) face = { x: b.originX / v.videoWidth, y: b.originY / v.videoHeight, w: b.width / v.videoWidth, h: b.height / v.videoHeight };
+    if (b) face = { x: b.originX / LOOK.w, y: b.originY / LOOK.h, w: b.width / LOOK.w, h: b.height / LOOK.h };
   }
   const box = face || { x: 1 / 3, y: 0.2, w: 1 / 3, h: 0.45 };      // no face found: assume the usual webcam spot
   const x0 = box.x * LOOK.w, x1 = (box.x + box.w) * LOOK.w, y0 = box.y * LOOK.h, y1 = (box.y + box.h) * LOOK.h;
