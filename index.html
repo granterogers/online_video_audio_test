@@ -18,6 +18,7 @@
 <style>
 /* Palette: shades of blue. Deep navy surfaces, a mid blue for actions, lighter blues for text accents and alerts. */
 :root{
+  --ok:#22c55e; --ok-hi:#4ade80; --caution:#eab308; --caution-hi:#facc15; --alert:#ef4444; --alert-hi:#f87171;
   --bg:#0a1424; --card:#11203a; --raise:#182b4a; --raise2:#22395f; --tile:#071020;
   --line:rgba(140,180,240,.14); --line2:rgba(140,180,240,.32);
   --text:#fff; --muted:#9db4d8; --accent:#2b6ff0; --accent-hi:#6ea8ff; --bad:#cfe3ff; --good:#fff; --warn:#8cc8ff; --rec:#1a5fd8;
@@ -48,29 +49,37 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,20,36,.82);backdrop-f
 .step:disabled{opacity:.45}
 .ver{color:var(--muted);font-size:.75rem;border:1px solid var(--line);padding:3px 10px;border-radius:999px}
 
-/* ---------- layout: main column (inputs, call, live view, watch back) | Checks ---------- */
-/* Checks stays in view while you scroll and folds to a slim rail so the camera gets wider;
-   below 1100px it moves under the main column. */
-main{--rw:320px;display:grid;grid-template-columns:minmax(0,1fr) var(--rw);gap:16px;padding:16px 24px 20px;max-width:1720px;margin:auto;align-items:start;transition:grid-template-columns .45s var(--ease)}
-main.foldR{--rw:46px}
-.work{display:flex;flex-direction:column;gap:14px;min-width:0;container-type:inline-size}
-.panel{display:flex;flex-direction:column;gap:10px;min-width:0;position:sticky;top:70px;max-height:calc(100vh - 86px)}
-.panelBody{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--raise2) transparent}
-.panel.folded .panelBody{display:none}
-.panelHead{display:flex;align-items:center;gap:9px;width:100%;background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:9px 14px;font-size:.875rem;font-weight:600;color:#fff;text-align:left;white-space:nowrap;overflow:hidden;flex:none}
-.panelHead:hover:not(:disabled){transform:none;border-color:var(--line2)}
+/* ---------- layout: the steps on the left | Checks on the right ---------- */
+/* On a desktop screen the page fits the window with no scrolling: the live view (or watch back) takes
+   whatever height is left, keeping 16:9. Narrow or short screens fall back to a normal scrolling page. */
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12px 20px 14px;max-width:1720px;margin:auto;align-items:start}
+.work{display:flex;flex-direction:column;gap:12px;min-width:0;container-type:inline-size}
+.panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.panelBody{display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--raise2) transparent}
+.panelHead{display:flex;align-items:center;gap:9px;background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;font-size:.875rem;font-weight:600;flex:none}
 .panelHead .ico{width:18px;height:18px;flex:none;fill:none;stroke:var(--accent-hi);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .panelHead .badge{margin-inline-start:auto}
-.panelHead::after{content:"";flex:none;margin-inline-start:10px;width:12px;height:8px;background:var(--muted);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .35s var(--ease)}
-.panel.folded .panelHead::after{transform:rotate(-90deg)}
-:root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-@media (min-width:1100px){
-  .panel.folded .panelHead{writing-mode:vertical-rl;padding:14px 0;align-items:center;min-height:200px;gap:10px}
-  .panel.folded .panelHead .ico{transform:rotate(90deg)}
-  .panel.folded .panelHead .badge{margin:0;padding:8px 2px}
-  .panel.folded .panelHead::after{margin-inline-start:0;transform:rotate(90deg)}
+@media (max-width:1099px){main{grid-template-columns:1fr;padding:12px}.steps{margin-left:0;width:100%}}
+@media (min-width:1100px) and (min-height:600px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none}
+  main{flex:1;min-height:0;width:100%;align-items:stretch}
+  .work,.panel{min-height:0}
+  #liveCard,#playCard{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #liveCard[hidden],#playCard[hidden]{display:none}
+  #liveCard .tiles{flex:0 1 calc((100cqw - 44px) * 9 / 32);min-height:90px;container-type:size;grid-template-rows:minmax(0,1fr);align-items:center}
+  #liveCard .tile{width:min(100%,calc(100cqh * 16 / 9));justify-self:center}
+  #playCard .player{flex:0 1 calc((100cqw - 34px) * 9 / 16);min-height:120px}
+  #player{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 }
-@media (max-width:1099px){main{grid-template-columns:1fr;padding:12px}.panel{position:static;max-height:none}.panelBody{overflow:visible}.steps{margin-left:0;width:100%}}
+@media (min-width:1100px) and (max-height:820px){
+  .bar{padding:6px 20px}.brand p{display:none}.brand svg{width:26px;height:26px}
+  main{padding:8px 20px 10px;gap:12px}.work{gap:8px}
+  .card{padding:10px 14px}.card h2{margin-bottom:8px}
+  .card.collapsed h2{margin-bottom:0}
+  .procRow{margin-top:8px;padding-top:8px}
+  .chk{padding:6px 0}.mrow{min-height:24px}
+}
 /* input settings */
 .devGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @container (max-width:700px){.devGrid{grid-template-columns:1fr 1fr}}
@@ -79,6 +88,13 @@ main.foldR{--rw:46px}
 /* call bar */
 .callRow{display:flex;gap:10px 12px;align-items:end;flex-wrap:wrap}
 .callField{flex:1;min-width:180px}
+.hint:empty{display:none}
+details.procMore{margin-left:auto;font-size:.75rem;color:var(--muted);line-height:1.45}
+details.procMore[open]{flex-basis:100%;margin-left:0}
+details.procMore summary{cursor:pointer;width:max-content;max-width:100%}
+details.procMore summary:hover{color:#fff}
+details.procMore a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.card h2 .headBtn{margin-left:auto;font-weight:500}
 .tabs{display:inline-flex;background:var(--raise);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
 .tabs button{border:0;border-radius:7px;padding:6px 14px;color:var(--muted);background:transparent;font-weight:500}
 .tabs button:hover:not(:disabled){transform:none;color:#fff}
@@ -90,30 +106,46 @@ main.foldR{--rw:46px}
 /* live view controls */
 .controls{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .controls .delay{flex:1;min-width:220px;max-width:440px}
-.lenRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.lenRow label{margin:0}
-.lenRow .chips{display:flex;margin:0;flex-wrap:wrap;gap:4px}
-.lenRow .chips button{padding:4px 10px}
-.durBox{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:.8125rem}
-.durBox input{width:64px;padding:5px 8px}
+.liveBar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:10px}
+.liveBar .delay{flex:1 1 180px;min-width:170px;max-width:340px}
+.liveBar .sep{width:1px;align-self:stretch;background:var(--line)}
+.lenBox{display:flex;align-items:center;gap:8px}
+.lenBox label{margin:0}
+.lenBox select{width:auto}
+.liveBar .progress{min-width:60px}
+.liveBar .timer{min-width:76px}
 @container (max-width:560px){.tiles{grid-template-columns:1fr}}
 .grow{flex:1}
 button.small{padding:5px 11px;font-size:.75rem}
 button.link{border:0;padding:2px 0;margin-top:4px;background:none;color:var(--accent-hi);font-size:.75rem;text-decoration:underline;text-underline-offset:3px}
 button.link:hover:not(:disabled){transform:none;color:#fff}
-/* checks module */
-.card.checks{padding:2px 14px 10px}
-.chk{padding:10px 0}
+/* checks module: one row per metric, each with a green / amber / red dot */
+.card.checks{padding:2px 14px 8px}
+.chk{padding:9px 0}
 .chk + .chk{border-top:1px solid var(--line)}
-.chkHead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8125rem;font-weight:500;padding:2px 0}
-.chk .badge{font-size:.6875rem}
-.chk .warnbox{margin-top:8px}
-.chk button.small{margin-top:8px}
-.meters{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin-top:8px}
+.mrow{display:flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:500;padding:3px 0;min-height:26px}
+.mrow > .badge,.mrow > b{margin-left:auto}
+.mrow > b{font-variant-numeric:tabular-nums;font-weight:600}
+.mrow .badge{font-size:.6875rem;white-space:nowrap}
+.chk .badge.good::before{content:none}
+.mrow > span:not(.badge){min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--raise2);transition:background-color .3s,box-shadow .3s}
+.dot.good{background:var(--ok);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.dot.warn{background:var(--caution);box-shadow:0 0 0 3px rgba(234,179,8,.18)}
+.dot.bad{background:var(--alert);box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:2px}
+.mgrid .m{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--muted);min-height:22px;white-space:nowrap}
+.mgrid .m b{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+.netFoot{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:.6875rem;color:var(--muted)}
+.netFoot button.link{margin:0}
+.echoRow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.echoRow button{white-space:nowrap;flex:none}
+.echoRow .hint{margin:0;font-size:.6875rem}
+.chk .warnbox{margin-top:6px;font-size:.6875rem;padding:6px 9px 6px 12px}
+.meters{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:4px 0 2px}
 .ch{font-size:.625rem;font-weight:700;color:var(--muted)}
 .scale{position:relative;height:12px;font-size:.5625rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-.hint.fine{font-size:.6875rem;margin:4px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 /* collapsible cards: the title bar folds the card */
 .card h2[role=button]{cursor:pointer;user-select:none;border-radius:8px;transition:margin-bottom .35s var(--ease)}
 .card h2[role=button]::after{content:"";flex:none;margin-left:auto;width:12px;height:8px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .35s var(--ease),background-color .2s}
@@ -216,21 +248,22 @@ button.ghost.active{background:rgba(43,111,240,.18);border-color:var(--accent);c
 .readouts{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:6px;font-size:.75rem;color:var(--muted);align-items:center}
 .readouts b{color:#fff;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--raise2);color:#fff;vertical-align:1px;transition:background-color .3s,color .3s}
-.badge.good{background:rgba(255,255,255,.12);color:#fff}
+.badge.good{background:rgba(34,197,94,.15);color:var(--ok-hi)}
 .badge.good::before{content:"✓ "}
-.badge.warn{background:rgba(110,168,255,.14);color:var(--warn)}
-.badge.bad{background:rgba(110,168,255,.32);color:var(--bad)}
+.badge.warn{background:rgba(234,179,8,.15);color:var(--caution-hi)}
+.badge.bad{background:rgba(239,68,68,.17);color:var(--alert-hi)}
 
 /* ---------- warnings ---------- */
 .warnbox{position:relative;margin-top:10px;padding:9px 12px 9px 15px;border-radius:9px;background:rgba(43,111,240,.12);font-size:.75rem;line-height:1.5;animation:slideIn .45s var(--ease) both;overflow:hidden}
 .warnbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.warnbox.warn{background:rgba(234,179,8,.09)}.warnbox.warn::before{background:var(--caution)}
+.warnbox.bad{background:rgba(239,68,68,.1)}.warnbox.bad::before{background:var(--alert)}
 .warnbox b{color:#fff}
 .warnbox[hidden]{display:none}
 .warnbox .row{margin-top:12px}
 @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 /* ---------- record ---------- */
-.recbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 button.rec{display:inline-flex;align-items:center;gap:10px;background:var(--rec);border-color:var(--rec);color:#fff;font-weight:600;font-size:.875rem;padding:8px 18px;border-radius:999px;outline:0 solid rgba(26,95,216,.45);transition:background-color .2s,outline-width .3s var(--ease),transform .2s var(--ease)}
 button.rec:hover:not(:disabled){border-color:var(--rec);outline-width:5px}
 .recDot{width:10px;height:10px;border-radius:50%;background:#fff;transition:border-radius .3s var(--ease),transform .3s var(--ease)}
@@ -254,8 +287,7 @@ button.rec.recording .recDot{border-radius:3px;background:var(--rec)}
 .summary .badge{display:table;margin-top:6px;font-size:.6875rem;white-space:nowrap}
 .summary small{display:block;color:var(--muted);font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
 
-footer{max-width:1720px;margin:0 auto;padding:0 24px 24px;color:var(--muted);font-size:.75rem}
-footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -273,7 +305,8 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
       <button class="step" data-go="liveCard"><i><span>3</span></i>Record</button>
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
-    <span class="ver" id="ver">v1.19.0</span>
+    <a class="ver" href="https://github.com/granterogers/online_video_audio_test#accuracy" target="_blank" rel="noopener">How accurate is this?</a>
+    <span class="ver" id="ver">v1.20.0</span>
   </div>
 </header>
 
@@ -315,29 +348,34 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
         <label class="check inline"><span>Noise suppression</span><input type="checkbox" id="ns" checked></label>
         <label class="check inline"><span>Echo cancellation</span><input type="checkbox" id="ec" checked></label>
         <label class="check inline"><span>Auto gain</span><input type="checkbox" id="agc" checked></label>
+        <details class="procMore" id="procHint"></details>
       </div>
-      <div class="hint" id="procHint"></div>
     </section>
 
     <!-- Live view with monitor and record controls underneath -->
     <section class="card" id="liveCard" style="--i:2">
-      <h2><i class="num">3</i>Live view &amp; record</h2>
+      <h2><i class="num">3</i>Live view &amp; record<button class="small headBtn" id="watchBtn" hidden>Watch back ▸</button></h2>
       <div class="tiles">
         <div class="tile"><video id="preview" autoplay muted playsinline></video><div class="faceBox" id="faceBox" hidden></div><span class="tag">Your camera</span><span class="recLight" hidden>REC</span>
           <div class="empty" id="previewEmpty">Camera is off<button class="primary" id="startBtn2">Turn on camera &amp; mic</button></div></div>
         <div class="tile"><video id="remoteLive" autoplay muted playsinline></video><span class="tag">What they see</span><span class="recLight" hidden>REC</span><div class="empty" id="remoteEmpty">Starts when you record or monitor</div></div>
       </div>
-      <div class="controls">
-        <button class="ghost" id="monBtn" disabled>▶ Live monitor</button>
+      <div class="liveBar">
+        <button class="ghost" id="monBtn" title="Hear and see yourself through the call. Wear headphones.">▶ Live monitor</button>
         <div class="delay">
           <label for="delay">Delay</label>
           <input type="range" id="delay" min="0" max="4" step="0.25" value="1">
           <b id="delayVal">1.00 s</b>
         </div>
-        <span class="hint" style="margin:0">Wear headphones for the monitor.</span>
+        <span class="sep"></span>
+        <div class="lenBox"><label for="dur">Length</label><select id="dur"></select></div>
+        <button class="rec" id="recBtn" disabled><span class="recDot"></span><span id="recLabel">Record test</span></button>
+        <span class="recLight" hidden>REC</span>
+        <div class="progress"><div id="prog"></div></div>
+        <span class="timer" id="timer">0:00 / 0:30</span>
       </div>
       <div class="stats" id="monStats"></div>
-      <div class="warnbox" id="fbWarn" role="alert" hidden>
+      <div class="warnbox bad" id="fbWarn" role="alert" hidden>
         <b>Feedback detected.</b> Sound from your headphones or speakers is reaching the microphone and looping back
         every <span id="fbDelay">1 s</span>. That's what causes the blips and repeating echoes. Lower the headphone volume or move
         the mic away from them. Stop the live monitor?
@@ -346,23 +384,12 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
           <button id="fbKeep">Keep monitoring</button>
         </div>
       </div>
-      <div class="recbar">
-        <div class="lenRow">
-          <label for="dur">Length</label>
-          <div class="chips" id="durChips"></div>
-          <div class="durBox"><input type="number" id="dur" min="5" max="600" step="5" value="30"><span>s</span></div>
-        </div>
-        <button class="rec" id="recBtn" disabled><span class="recDot"></span><span id="recLabel">Record test</span></button>
-        <span class="recLight" hidden>REC</span>
-        <div class="progress"><div id="prog"></div></div>
-        <span class="timer" id="timer">0:00 / 0:30</span>
-      </div>
       <div class="stats" id="stats"></div>
     </section>
 
     <!-- Watch back: just the clip -->
     <section class="card" id="playCard" hidden>
-      <h2><i class="num">4</i>Watch back</h2>
+      <h2><i class="num">4</i>Watch back<button class="small headBtn" id="backLive">◂ Live view &amp; record</button></h2>
       <div class="player">
         <video id="player" controls playsinline></video>
         <span class="tag" id="playTag">What they see &amp; hear</span>
@@ -378,62 +405,55 @@ footer a{color:#fff;text-decoration:underline;text-decoration-color:var(--accent
         <button class="small" id="dlRaw">Download original</button>
       </div>
       <div id="sumWarn"></div>
-      <div id="sumNetWarn"></div>
     </section>
   </div>
 
   <!-- Checks: one module for how you're coming across -->
   <aside class="panel" id="statPanel" aria-label="Checks">
-    <button class="panelHead" aria-expanded="true">
+    <div class="panelHead">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
       <span class="ptitle">Checks</span>
       <span class="badge" id="statusCount">–</span>
-    </button>
+    </div>
     <div class="panelBody">
       <section class="card checks" id="checkCard">
         <div class="chk" id="chkLook">
-          <div class="chkHead"><span>Lighting</span><span class="badge" id="lightBadge">–</span></div>
-          <div class="chkHead"><span>Framing</span><span class="badge" id="frameBadge">–</span></div>
+          <div class="mrow"><i class="dot"></i><span>Lighting</span><span class="badge" id="lightBadge">–</span></div>
+          <div class="mrow"><i class="dot"></i><span>Framing</span><span class="badge" id="frameBadge">–</span></div>
           <div class="hint" id="lookStatus"></div>
           <div id="lookWarn"></div>
         </div>
 
         <div class="chk" id="chkMic">
-          <div class="chkHead"><span>Microphone</span><span class="badge" id="floorBadge">–</span></div>
+          <div class="mrow"><i class="dot" id="lvlDot"></i><span>Mic level</span><b id="lvl">–</b></div>
           <div class="meters">
             <span class="ch">L</span><div class="meter"><div class="fill" id="meterFillL"></div><div class="floor" id="meterFloorL" title="Background noise level"></div></div>
             <span class="ch">R</span><div class="meter"><div class="fill" id="meterFillR"></div><div class="floor" id="meterFloorR" title="Background noise level"></div></div>
             <span></span><div class="scale"><span style="left:25%">-60</span><span style="left:50%">-40</span><span style="left:75%">-20</span><span style="left:100%;transform:translateX(-100%)">0</span></div>
           </div>
-          <div class="readouts">
-            <span>Level <b id="lvl">–</b></span>
-            <span>Background <b id="floor">–</b></span>
-            <span id="chanNote"></span>
-          </div>
+          <div class="mrow"><i class="dot"></i><span>Background noise</span><span class="badge" id="floorBadge">–</span></div>
+          <div class="hint" style="margin:0;font-size:.6875rem">Background <b id="floor" style="color:#fff;font-weight:500">–</b> · <span id="chanNote"></span></div>
           <div id="micWarn"></div>
         </div>
 
         <div class="chk" id="chkNet">
-          <div class="chkHead"><span>Connection</span><span class="badge" id="netBadge">Testing…</span></div>
-          <div class="readouts" id="speedOut"></div>
+          <div class="mrow"><i class="dot"></i><span>Connection</span><span class="badge" id="netBadge">Testing…</span></div>
+          <div class="mgrid" id="speedOut"></div>
           <div id="speedFit"></div>
-          <button class="link" id="speedBtn">Test again</button>
+          <div class="netFoot"><button class="link" id="speedBtn">Test again</button><span id="netNext"></span></div>
         </div>
 
         <div class="chk" id="chkEcho">
-          <div class="chkHead"><span>Speaker echo</span><span class="badge" id="echoBadge">–</span></div>
-          <div class="hint" style="margin-top:2px">Without headphones: plays beeps through your speaker and listens for them. Stay quiet ~6 s.</div>
-          <button class="ghost small" id="echoBtn" disabled>Run echo test</button>
+          <div class="mrow"><i class="dot"></i><span>Speaker echo</span><span class="badge" id="echoBadge">Not tested</span></div>
+          <div class="echoRow"><button class="ghost small" id="echoBtn">Run echo test</button>
+            <span class="hint">No headphones? Plays beeps and listens for them. Stay quiet ~6 s.</span></div>
           <div class="stats" id="echoStats"></div>
           <div id="echoWarn"></div>
         </div>
-        <div class="hint fine">Lighting and framing are read from your camera twice a second. The connection test runs by itself against
-          speed.cloudflare.com (test data only; nothing you record leaves your browser) and measures over the web, not the apps' own servers.</div>
       </section>
     </div>
   </aside>
 </main>
-<footer>Everything runs in your browser; nothing is uploaded. Bandwidth tiers and network thresholds come from the vendors' published figures. <a href="https://github.com/granterogers/online_video_audio_test#accuracy" target="_blank" rel="noopener">How accurate is this?</a></footer>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -452,13 +472,13 @@ const SRC = {
 // What each app does to your voice by default, from the vendors' own help pages. The switches below
 // use the browser's built-in processing for every app: "on" matches these defaults, the algorithms don't.
 const PROC = {
-  'Microsoft Teams': { src: 'https://support.microsoft.com/en-us/office/reduce-background-noise-in-teams-meetings-1a9c6819-137d-4b3b-a1c8-4ab20b234c0d',
+  'Microsoft Teams': { short: 'Teams default: noise suppression <b>Auto</b>.', src: 'https://support.microsoft.com/en-us/office/reduce-background-noise-in-teams-meetings-1a9c6819-137d-4b3b-a1c8-4ab20b234c0d',
     text: 'Teams turns noise suppression on by default, set to <b>Auto</b> (other levels: Low, High, Off). It uses Microsoft\'s own machine-learning suppressor, which this page can\'t reproduce, so Teams may remove noise that the browser\'s suppression here leaves in.' },
-  'Zoom': { src: 'https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059985',
+  'Zoom': { short: 'Zoom default: background noise suppression <b>Auto</b>.', src: 'https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059985',
     text: 'Zoom sets background noise suppression to <b>Auto</b> by default (other levels: Low, Medium, High; High also removes other people talking nearby). "Original sound for musicians" lets you turn echo cancellation off, and its high-fidelity music mode turns off echo cancellation and post-processing. Zoom\'s own algorithms aren\'t reproduced here.' },
-  'Cisco Webex': { src: 'https://help.webex.com/en-us/article/3jqfrs',
+  'Cisco Webex': { short: 'Webex default: Smart Audio <b>Noise removal</b>.', src: 'https://help.webex.com/en-us/article/3jqfrs',
     text: 'Webex Smart Audio defaults to <b>Noise removal</b>, which removes all noise on your end. "Optimize for my voice" also removes other people talking nearby, and "Music mode" keeps music intact. Webex\'s own algorithms aren\'t reproduced here.' },
-  'Situations': { src: null,
+  'Situations': { short: 'Your call app processes your voice before it reaches the phone line.', src: null,
     text: 'Your call app still processes your voice before it reaches the phone line, so leave these on as that app would. The browser\'s processing stands in for it.' },
 };
 const PROFILES = {
@@ -488,40 +508,31 @@ let recDbs = null;           // every level sample during a recording
 let recording = false, stopRequested = false;
 let urls = { remote: null, raw: null }, blobs = { remote: null, raw: null }, ext = 'webm';
 
-// ---------- collapsible cards ----------
-// Each card's title bar folds it away; folded cards are remembered between visits.
-const folded = new Set(JSON.parse(localStorage.getItem('callcheck.folded') || '[]')); folded.delete('devCard');
+// ---------- Input settings fold ----------
+// The one card that folds: it tucks itself away once the camera is on, and its title bar opens it again.
 function setFolded(card, on) {
   card.classList.toggle('collapsed', on);
   card.querySelector('h2').setAttribute('aria-expanded', String(!on));
-  if (card.id && card.id !== 'devCard') { on ? folded.add(card.id) : folded.delete(card.id); localStorage.setItem('callcheck.folded', JSON.stringify([...folded])); }
 }
-document.querySelectorAll('.card').forEach(card => {
+[$('devCard')].forEach(card => {
   const h = card.querySelector('h2');
-  if (!h) return;
   const body = document.createElement('div'), inner = document.createElement('div');
   body.className = 'cbody'; inner.className = 'cinner';
   while (h.nextSibling) inner.append(h.nextSibling);
   body.append(inner); card.append(body);
-  h.tabIndex = 0; h.setAttribute('role', 'button');
+  h.tabIndex = 0; h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', 'true');
   h.onclick = () => setFolded(card, !card.classList.contains('collapsed'));
   h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } };
-  card.classList.toggle('collapsed', folded.has(card.id));
-  h.setAttribute('aria-expanded', String(!folded.has(card.id)));
 });
-// ---------- side panels (Settings, Status) ----------
-// A folded panel shrinks to a rail on wide screens and the centre widens; remembered between visits.
-const panelFold = JSON.parse(localStorage.getItem('callcheck.panels') || '{}');
-function setPanel(panel, on) {
-  panel.classList.toggle('folded', on);
-  panel.querySelector('.panelHead').setAttribute('aria-expanded', String(!on));
-  $('main').classList.toggle(panel.id === 'setPanel' ? 'foldL' : 'foldR', on);
-  panelFold[panel.id] = on; localStorage.setItem('callcheck.panels', JSON.stringify(panelFold));
+// Live view and watch back share one place on the page, so the page never has to scroll to reach either.
+const fitMQ = matchMedia('(min-width:1100px) and (min-height:600px)');
+function showView(v) {
+  if (v === 'play' && !urls.remote) return;
+  if (v === 'play') stopMonitor(); else $('player').pause();
+  $('liveCard').hidden = v === 'play';
+  $('playCard').hidden = v !== 'play';
+  $('watchBtn').hidden = !urls.remote || v === 'play';
 }
-document.querySelectorAll('.panel').forEach(panel => {
-  panel.querySelector('.panelHead').onclick = () => setPanel(panel, !panel.classList.contains('folded'));
-  setPanel(panel, !!panelFold[panel.id]);
-});
 // ---------- progress steps (header) ----------
 function setStep(n) {
   [...$('steps').children].forEach((b, i) => {
@@ -533,11 +544,10 @@ function setStep(n) {
 $('steps').onclick = e => {
   const b = e.target.closest('.step');
   const card = b && $(b.dataset.go);
-  if (!card || card.hidden) return;
-  const panel = card.closest('.panel');
-  if (panel?.classList.contains('folded')) setPanel(panel, false);
-  setFolded(card, false);
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!card) return;
+  if (card.id === 'liveCard' || card.id === 'playCard') showView(card.id === 'playCard' ? 'play' : 'live');
+  if (card.id === 'devCard') setFolded(card, false);
+  if (!fitMQ.matches && !card.hidden) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 // ---------- setup ----------
 // App tabs: pick the app being emulated, then one of that app's published tiers.
@@ -565,24 +575,17 @@ const showHint = () => {
   $('profileHint').innerHTML = `${p.hint} ${video}, ${audio}. ` +
     `<a href="${p.src}" target="_blank" rel="noopener">Source</a>`;
   const proc = PROC[p.group];
-  $('procHint').innerHTML = `${proc.text} ` +
-    (proc.src ? `<a href="${proc.src}" target="_blank" rel="noopener">Source</a> ` : '') +
-'';
+  $('procHint').innerHTML = `<summary>${proc.short} More ▸</summary>${proc.text} ` +
+    (proc.src ? `<a href="${proc.src}" target="_blank" rel="noopener">Source</a>` : '');
 };
 $('profile').onchange = showHint; showHint();
 
-[15, 30, 60, 90, 120].forEach(s => {
-  const b = document.createElement('button');
-  b.textContent = s < 60 ? `${s}s` : `${s / 60 % 1 ? s / 60 : s / 60} min`.replace('1.5 min', '1½ min');
-  b.onclick = () => { $('dur').value = s; syncDur(); };
-  $('durChips').append(b);
-});
+[15, 30, 60, 90, 120, 300, 600].forEach(s =>
+  $('dur').add(new Option(s < 60 ? `${s} s` : `${s / 60} min`.replace('1.5 min', '1½ min'), s, false, s === 30)));
 function syncDur() {
-  const v = clampDur();
-  [...$('durChips').children].forEach((b, i) => b.classList.toggle('on', [15, 30, 60, 90, 120][i] === v));
-  if (!recording) $('timer').textContent = `0:00 / ${fmt(v)}`;
+  if (!recording) $('timer').textContent = `0:00 / ${fmt(clampDur())}`;
 }
-$('dur').oninput = syncDur; syncDur();
+$('dur').onchange = syncDur; syncDur();
 function clampDur() { return Math.min(600, Math.max(5, Math.round(+$('dur').value || 30))); }
 
 if (!('setSinkId' in HTMLMediaElement.prototype)) {
@@ -618,7 +621,6 @@ async function openDevices() {
     $('err').textContent = `Couldn't open the device: ${e.message || e.name}. Another app (Teams, Zoom) may be using it. Close that app, or pick a different device.`;
     $('recBtn').disabled = true;
     $('monBtn').disabled = true;
-    $('echoBtn').disabled = true;
     return;
   }
   $('preview').srcObject = localStream;
@@ -629,7 +631,6 @@ async function openDevices() {
   if (!devFoldedOnce) { devFoldedOnce = true; setFolded($('devCard'), true); }
   $('recBtn').disabled = false;
   $('monBtn').disabled = false;
-  $('echoBtn').disabled = false;
   await listDevices();
   showDevSummary();
   startMeter(localStream);
@@ -711,6 +712,9 @@ function startMeter(stream) {
       const floor = percentile(levelHist.map(h => h.db), 0.1);
       $('meterFloorL').style.left = $('meterFloorR').style.left = dbToPct(floor) + '%';
       $('lvl').textContent = `${smooth.toFixed(0)} dBFS`;
+      // Mic level: red while clipping, amber when nothing at all has come in for 6 s, green otherwise.
+      const peak = Math.max(...levelHist.map(h => h.db));
+      $('lvlDot').className = 'dot ' + (now < clipShowUntil ? 'bad' : peak <= -90 ? 'warn' : 'good');
       $('floor').textContent = `${floor.toFixed(0)} dBFS`;
       setBadge($('floorBadge'), rateNoiseFloor(floor));
       renderMicWarnings();
@@ -720,7 +724,10 @@ function startMeter(stream) {
   tick();
 }
 
-function setBadge(el, r) { el.textContent = r.label || '–'; el.className = 'badge ' + (r.level || ''); }
+function setBadge(el, r) {
+  el.textContent = r.label || '–'; el.className = 'badge ' + (r.level || '');
+  const dot = el.closest('.mrow')?.querySelector('.dot'); if (dot) dot.className = 'dot ' + (r.level || '');
+}
 
 // ---------- mic health warnings (shown only when there is a problem) ----------
 // Clipping: samples at digital full scale (|x| >= 0.99, i.e. within 0.1 dB of 0 dBFS), seen in 3 separate
@@ -738,9 +745,9 @@ function noteClip(now) {
 function micLabel() { return localStream?.getAudioTracks()[0]?.label || ''; }
 function isHandsFree() { return /hands-?free/i.test(micLabel()); }
 
-function warnBox(title, text) {
+function warnBox(title, text, level = 'warn') {
   const d = document.createElement('div');
-  d.className = 'warnbox';
+  d.className = 'warnbox ' + level;
   const b = document.createElement('b'); b.textContent = title + ' ';
   d.append(b, text);
   return d;
@@ -758,7 +765,7 @@ function renderMicWarnings() {
   const items = [];
   if (hf) items.push(handsFreeWarning());
   if (clipping) items.push(warnBox('Your mic is clipping.', 'Your voice is hitting the mic\'s maximum level and distorting. ' +
-    'Move back a little, or lower the microphone level in Windows sound settings.'));
+    'Move back a little, or lower the microphone level in Windows sound settings.', 'bad'));
   $('micWarn').replaceChildren(...items);
 }
 
@@ -892,7 +899,7 @@ function renderLook() {
   $('lookWarn').replaceChildren(...lookWarnings(light, frame));
 }
 function lookWarnings(light, frame) {
-  return [light, frame].filter(r => r.level !== 'good' && r.tip).map(r => warnBox(r.label + '.', r.tip));
+  return [light, frame].filter(r => r.level !== 'good' && r.tip).map(r => warnBox(r.label + '.', r.tip, r.level));
 }
 
 function startLook() {
@@ -921,7 +928,10 @@ const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : -Infinity; };
 
 async function runEchoTest() {
-  if (!localStream?.getAudioTracks().length || recording || mon) return;
+  if (recording) return;
+  if (!localStream) await openDevices();          // turns the mic on if it isn't yet
+  if (!localStream?.getAudioTracks().length) return;
+  stopMonitor();                                   // the monitor would play into the test
   echoRunning = true; echoStop = false;
   $('echoBtn').textContent = 'Stop echo test'; $('recBtn').disabled = true; $('monBtn').disabled = true;
   setBadge($('echoBadge'), { label: 'Listening…' }); $('echoStats').textContent = ''; $('echoWarn').replaceChildren();
@@ -960,7 +970,7 @@ async function runEchoTest() {
   } finally {
     cleanup();
     echoRunning = false; $('echoBtn').textContent = 'Run echo test';
-    $('echoBtn').disabled = false; $('recBtn').disabled = !localStream; $('monBtn').disabled = !localStream;
+    $('recBtn').disabled = !localStream; $('monBtn').disabled = !localStream;
   }
 }
 
@@ -978,7 +988,7 @@ function showEchoResult(db, perTone) {
   setBadge($('echoBadge'), r);
   $('echoStats').textContent = `Test sound came back ${db.toFixed(0)} dB above your room (600 / 1,200 / 2,400 Hz: ${perTone.map(d => d.toFixed(0)).join(' / ')} dB)` +
     ($('ec').checked ? ' · echo cancellation on' : ' · echo cancellation off');
-  $('echoWarn').replaceChildren(...(r.tip ? [warnBox(r.label + '.', r.tip)] : []));
+  $('echoWarn').replaceChildren(...(r.tip ? [warnBox(r.label + '.', r.tip, r.level)] : []));
 }
 $('echoBtn').onclick = () => echoRunning ? (echoStop = true) : runEchoTest();
 
@@ -999,23 +1009,34 @@ const SPEED = {
     { type: 'upload', bytes: 1e6, count: 5 },
     { type: 'upload', bytes: 1e7, count: 3 },
   ],
+  // The 60-second recheck: about 8 MB instead of about 40 MB, still enough to tell whether you can carry
+  // tiers of 0.15 to 4 Mbps. Skipped while the tab is hidden or you're recording.
+  recheck: [
+    { type: 'latency', numPackets: 20 },
+    { type: 'download', bytes: 1e6, count: 2 },
+    { type: 'upload', bytes: 1e5, count: 4 },
+    { type: 'upload', bytes: 1e6, count: 5 },
+  ],
+  everyMs: 60000,
   goodRttMs: 500, goodJitterMs: 30,
 };
-let speedRun = null, speedBusy = false, speedResult = null, echoRunning = false, echoStop = false;
+let speedRun = null, speedBusy = false, speedLight = false, nextCheckAt = 0, recheckTimer = 0, speedResult = null, echoRunning = false, echoStop = false;
 
-async function runSpeedTest() {
+// light: the periodic recheck, which keeps the last readings on screen until it finishes.
+async function runSpeedTest(light = false) {
   if (speedBusy) return;
-  speedBusy = true;   // set before the library loads, so the badge says "Testing…" from the start
+  speedBusy = true; speedLight = light && !!speedResult;   // set before the library loads, so the badge says "Testing…" from the start
+  clearTimeout(recheckTimer); nextCheckAt = 0;
   const btn = $('speedBtn');
-  btn.disabled = true; btn.textContent = 'Testing… (up to a minute)'; showFit();
-  $('speedOut').replaceChildren(); $('speedFit').replaceChildren();
+  btn.disabled = true; btn.textContent = speedLight ? 'Rechecking…' : 'Testing… (up to a minute)'; showFit();
+  if (!speedLight) { $('speedOut').replaceChildren(); $('speedFit').replaceChildren(); }
   try {
     const { default: SpeedTest } = await import(SPEED.lib);
-    speedRun = new SpeedTest({ autoStart: false, measurements: SPEED.measurements, bandwidthPercentile: 0.5,
+    speedRun = new SpeedTest({ autoStart: false, measurements: speedLight ? SPEED.recheck : SPEED.measurements, bandwidthPercentile: 0.5,
       logAimApiUrl: null, logMeasurementApiUrl: null, abortTestDuration: 45000 });
     const r = await new Promise((resolve, reject) => {
       speedRun.onFinish = resolve;
-      speedRun.onResultsChange = () => showSpeed(speedRun.results, true);
+      speedRun.onResultsChange = () => { if (!speedLight) showSpeed(speedRun.results, true); };
       speedRun.onError = e => console.info('speed test:', e);
       speedRun.play();
       setTimeout(() => reject(new Error('timed out')), 60000);
@@ -1026,21 +1047,37 @@ async function runSpeedTest() {
   } catch (e) {
     $('speedFit').replaceChildren(warnBox('Couldn\'t run the connection test.', `${e.message || e}. A firewall or ad blocker may be blocking speed.cloudflare.com.`));
   } finally {
-    speedRun = null; speedBusy = false;
+    speedRun = null; speedBusy = false; speedLight = false;
     btn.disabled = false; btn.textContent = 'Test again';
     showFit();
+    nextCheckAt = Date.now() + SPEED.everyMs;
+    recheckTimer = setTimeout(recheck, SPEED.everyMs);
   }
 }
+function recheck() {
+  if (document.hidden || recording) { recheckTimer = setTimeout(recheck, 5000); return; }   // try again shortly
+  runSpeedTest(true);
+}
+setInterval(() => {
+  const left = Math.ceil((nextCheckAt - Date.now()) / 1000);
+  $('netNext').textContent = speedBusy || !nextCheckAt ? '' : left > 0 ? `Next check in ${left} s` : recording ? 'Next check after recording' : 'Checking soon';
+}, 1000);
 
 function showSpeed(r, partial) {
   const mbps = bps => bps ? `${(bps / 1e6).toFixed(bps < 1e7 ? 1 : 0)} Mbps` : '…';
   const ms = v => v != null && isFinite(v) && v > 0 ? `${Math.round(v)} ms` : '…';
   const up = r.getUploadBandwidth?.(), down = r.getDownloadBandwidth?.();
   const rtt = r.getUnloadedLatency?.(), jit = Math.max(r.getUnloadedJitter?.() ?? 0, r.getUpLoadedJitter?.() ?? 0);
-  $('speedOut').innerHTML = `<span>Up <b>${mbps(up)}</b></span><span>Down <b>${mbps(down)}</b></span>` +
-    `<span>Round trip <b>${ms(rtt)}</b></span><span>Jitter <b>${ms(jit)}</b></span>`;
+  // Each reading gets a dot once the test is done: your upload against the tier's published figure (red if short),
+  // download against the same figure (amber if short), round trip and jitter against Microsoft's limits (amber if over).
+  const need = tierNeed(PROFILES[$('profile').value]);
+  const lv = partial ? {} : { up: up >= need ? 'good' : 'bad', down: down >= need ? 'good' : 'warn',
+    rtt: rtt > SPEED.goodRttMs ? 'warn' : 'good', jit: jit > SPEED.goodJitterMs ? 'warn' : 'good' };
+  const cell = (k, label, v) => `<span class="m"><i class="dot ${lv[k] || ''}"></i>${label}<b>${v}</b></span>`;
+  $('speedOut').innerHTML = cell('up', 'Upload', mbps(up)) + cell('down', 'Download', mbps(down)) +
+    cell('rtt', 'Round trip', ms(rtt)) + cell('jit', 'Jitter', ms(jit));
 }
-$('speedBtn').onclick = runSpeedTest;
+$('speedBtn').onclick = () => runSpeedTest(false);
 // The measured figures, or null while the test hasn't finished (or couldn't run).
 function speedNums() {
   const r = speedResult, up = r?.getUploadBandwidth?.();
@@ -1059,23 +1096,20 @@ function connVerdict(prof) {
   const label = !fits ? 'Too slow for this tier' : n.rtt > SPEED.goodRttMs ? 'Slow round trip' : n.jit > SPEED.goodJitterMs ? 'Unsteady' : 'Good for this call';
   const warns = [];
   if (!fits) warns.push(warnBox('Your connection can\'t carry this tier.', `You measured ${mbpsTxt(n.up)} up; ${prof.name} needs ` +
-    `${mbpsTxt(tierNeed(prof))}. On a real call the app would drop to lower quality than this test shows.`));
+    `${mbpsTxt(tierNeed(prof))}. On a real call the app would drop to lower quality than this test shows.`, 'bad'));
   if (n.rtt > SPEED.goodRttMs) warns.push(warnBox('Slow round trip.', `${Math.round(n.rtt)} ms is over Microsoft's 500 ms limit for a good call: expect people to talk over each other.`));
   if (n.jit > SPEED.goodJitterMs) warns.push(warnBox('Unsteady connection.', `Jitter reached ${Math.round(n.jit)} ms, over Microsoft's 30 ms limit for a good call. ` +
     'Choose the "Teams poor line" network setting to hear what that does to you.'));
   return { n, ok: label === 'Good for this call', level: label === 'Good for this call' ? 'good' : !fits ? 'bad' : 'warn', label, warns };
 }
-let recProf = null;   // the tier of the last recording, so its summary can be filled in once the test finishes
-function showConnInSummary() {
-  if (!recProf || $('playCard').hidden) return;
-  $('sumNetWarn').replaceChildren(...(connVerdict(recProf)?.warns ?? []));
-}
+
 function showFit() {
   const v0 = connVerdict(PROFILES[$('profile').value]);
   $('netBadge').className = 'badge ' + (v0 ? v0.level : '');
+  $('netBadge').closest('.mrow').querySelector('.dot').className = 'dot ' + (v0 ? v0.level : '');
   $('netBadge').textContent = v0 ? v0.label : speedBusy ? 'Testing…' : 'Not measured';
   if (v0) $('speedFit').replaceChildren(...v0.warns);
-  showConnInSummary();
+  if (speedResult && (!speedBusy || speedLight)) showSpeed(speedResult, false);   // re-colour the readings for this tier
   const p = PROFILES[$('profile').value], n = speedNums();
   $('profileFit').innerHTML = !n ? '' : n.up >= tierNeed(p) ? `<span class="badge good">${mbpsTxt(n.up)} up: fits</span>`
     : `<span class="badge bad">${mbpsTxt(n.up)} up: needs ${mbpsTxt(tierNeed(p))}</span>`;
@@ -1129,8 +1163,7 @@ const NET_SRC = {
   poor: 'https://learn.microsoft.com/en-us/microsoftteams/stream-classification-in-call-quality-dashboard',
 };
 const NETS = {
-  clean: { name: 'Clean network', lossPct: 0, jitterMs: 0,
-           hint: 'No packet loss or jitter: the bandwidth limit above is the only impairment.' },
+  clean: { name: 'Clean network', lossPct: 0, jitterMs: 0, hint: '' },
   good:  { name: 'Teams "good" limit: 5% loss, 30 ms jitter', lossPct: 5, jitterMs: 30, src: NET_SRC.good,
            hint: 'The edge of what Microsoft counts as good: jitter under 30 ms, packet loss under 5%.' },
   poor:  { name: 'Teams "poor" line: 10% loss, 30 ms jitter', lossPct: 10, jitterMs: 30, src: NET_SRC.poor,
@@ -1299,9 +1332,9 @@ async function startMonitor() {
   $('remoteEmpty').style.display = call.remote.getVideoTracks().length ? 'none' : 'flex';
   if (!call.remote.getVideoTracks().length) $('remoteEmpty').textContent = 'Audio only';
   $('monBtn').textContent = '■ Stop live monitor'; $('monBtn').classList.add('active');
+  $('monStats').textContent = 'Wear headphones: you\'re hearing your own voice come back through the call.';
   $('monBtn').disabled = false;
   $('recBtn').disabled = true;
-  $('echoBtn').disabled = true;
   m.timer = setInterval(async () => {
     const s = await readStats(call.pc2, m.prev);
     if (mon !== m) return;
@@ -1328,13 +1361,12 @@ function stopMonitor() {
   v.srcObject = null; v.muted = true;
   $('remoteEmpty').style.display = 'flex';
   $('remoteEmpty').textContent = 'Starts when you record or monitor';
-  $('monBtn').textContent = '▶ Live monitor (hear & see yourself)'; $('monBtn').classList.remove('active');
+  $('monBtn').textContent = '▶ Live monitor'; $('monBtn').classList.remove('active');
   $('monStats').textContent = '';
   $('recBtn').disabled = !localStream;
-  $('echoBtn').disabled = !localStream;
 }
 
-$('monBtn').onclick = () => mon ? stopMonitor() : startMonitor();
+$('monBtn').onclick = async () => { if (mon) return stopMonitor(); if (!localStream) await openDevices(); startMonitor(); };
 
 // ---------- feedback (loop) detection for the live monitor ----------
 // In a loop, what the monitor plays comes back into the mic, so the mic's loudness envelope follows the
@@ -1418,7 +1450,6 @@ function lockUi(on) {
   ['startBtn', 'cam', 'mic', 'res', 'ns', 'ec', 'agc', 'profile', 'dur', 'monBtn', 'echoBtn'].forEach(id => $(id).disabled = on);
   [...$('appTabs').children].forEach(b => b.disabled = on);
   if (canImpair) $('net').disabled = on;
-  [...$('durChips').children].forEach(b => b.disabled = on);
   $('recLabel').textContent = on ? 'Stop' : 'Record test';
   $('recBtn').classList.toggle('recording', on);
   if (on) setStep(3);
@@ -1530,10 +1561,9 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   abMode = 'remote';
   $('abRemote').classList.add('on'); $('abRaw').classList.remove('on');
   if ($('spk').value) $('player').setSinkId?.($('spk').value).catch(() => {});
-  $('playCard').hidden = false;
-  setFolded($('playCard'), false);
+  showView('play');
   setStep(4);
-  $('playCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!fitMQ.matches) $('playCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   loadClip($('player'), urls.remote).then(() => $('player').play().catch(() => {}));
 
   const avg = k => { const v = samples.map(s => s[k]).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
@@ -1548,9 +1578,7 @@ function showPlayback(bRemote, bRaw, samples, dbs, prof) {
   if (snr < 20) warns.push(warnBox('Your voice is hard to pick out.', `It was only ${snr.toFixed(0)} dB louder than the background. ` +
     'Move closer to the mic, or reduce the noise around you.'));
   if (isHandsFree()) warns.push(handsFreeWarning());
-  if (lastLook) warns.push(...lookWarnings(lastLook.light, lastLook.frame));
   $('sumWarn').replaceChildren(...warns);
-  recProf = prof; showConnInSummary();
 }
 
 function setAB(mode) {
@@ -1563,6 +1591,8 @@ function setAB(mode) {
   updatePlayInfo();
 }
 $('abRemote').onclick = () => setAB('remote');
+$('watchBtn').onclick = () => showView('play');
+$('backLive').onclick = () => showView('live');
 $('abRaw').onclick = () => setAB('raw');
 
 function download(kind) {

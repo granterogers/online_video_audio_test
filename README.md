@@ -24,17 +24,18 @@ real-time call engine the apps use, at the bandwidth the vendors publish, and le
 1. **Input settings:** turn on your camera and mic, and pick the camera, microphone, speaker and resolution you'll use
    on calls. Once the camera is on, this folds down to one line naming your devices; click it to change them.
 2. **Call:** pick the app from the Teams, Zoom, Webex or Phone tabs, then its bandwidth tier and the network quality.
-   That app's audio processing sits right underneath, with a note on what the app does to your voice by default.
-3. **Record** a test from 5 seconds to 10 minutes. A REC light shows while it runs.
+   That app's audio processing sits right underneath, with a one-line note on what the app does to your voice by default.
+3. **Record** a test from 15 seconds to 10 minutes. A REC light shows while it runs.
 4. **Watch back** what they saw and heard, and flip to your original input at the same moment to compare.
 
 <img src="docs/overview.jpg" alt="The Call Check screen: input settings, call and a large live view on the left, the Checks panel on the right" width="100%">
 
-The four steps run down the left, with the live view as wide as the screen allows. On the right, one **Checks** panel
-shows how you're coming across right now: lighting and framing, your mic level, your connection and the speaker echo
-test. Its heading counts anything that needs fixing. Fold it down to a slim rail and the live view widens to fill the
-space; Call Check remembers what you folded. On a narrower screen Checks moves under the live view, and on a phone
-everything stacks.
+On a laptop or desktop the whole page fits the window, with no scrolling. The steps run down the left, and the live
+view takes whatever room is left, staying 16:9. Watch back takes the live view's place once you've recorded, with a
+button to go back. On the right, the **Checks** panel shows how you're coming across right now, one row per
+reading, each with a green, amber or red dot: lighting, framing, mic level, background noise, upload, download, round
+trip, jitter and speaker echo. Its heading counts anything that needs fixing. On a narrower screen Checks moves under
+the live view, and on a phone everything stacks.
 
 Your own preview isn't mirrored, so you see what the other side sees. Turn on **Mirror my view** if you prefer the
 mirror image; it only changes your preview, never what's sent.
@@ -46,8 +47,8 @@ mirror image; it only changes your preview, never what's sent.
 <img src="docs/playback.jpg" alt="Playback with an A/B switch between what the other side got and your original input" width="100%">
 
 Just the clip, large. One click switches between the call version and your original camera and mic at the same point
-in the clip, and either one can be downloaded. A note appears under the player only if something needs fixing, such
-as a connection too slow to carry the tier you recorded.
+in the clip, and either one can be downloaded. A note appears under the player only if something went wrong in the
+recording itself, such as your mic clipping.
 
 ### Real vendor bandwidth tiers
 
@@ -82,11 +83,12 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 
 - Live meters show your mic level for the left and right channels separately, graded green to amber to red as you
   get loud, with a marker for the room's background noise. A mono mic shows the same level on both and says so.
-- The background noise is rated from quiet room to noisy room.
+- The mic level dot is green while sound is coming in, amber if nothing has come in for 6 seconds, and red while clipping.
+- The background noise is rated from quiet room (green) to noisy room (red).
 - Warnings appear only when there's a problem: your mic **clipping** (distorting at its maximum level), a voice that's
   **hard to pick out** from the background, or a Bluetooth headset mic in **hands-free mode**.
 - Noise suppression, echo cancellation and auto gain can each be turned off to hear what your room really sounds like.
-- The switches sit with the app you picked, and a note under them says what the app you picked does to your voice by default, from its own help pages:
+- The switches sit with the app you picked, and a note beside them (click **More** for the full text) says what that app does to your voice by default, from its own help pages:
   Teams sets noise suppression to Auto ([Microsoft](https://support.microsoft.com/en-us/office/reduce-background-noise-in-teams-meetings-1a9c6819-137d-4b3b-a1c8-4ab20b234c0d)),
   Zoom sets background noise suppression to Auto ([Zoom](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0059985)),
   and Webex Smart Audio defaults to Noise removal ([Webex](https://help.webex.com/en-us/article/3jqfrs)).
@@ -96,14 +98,21 @@ heard as blips or repeating echoes), a message flags it and offers to stop monit
 
 As soon as the page opens, Call Check measures your actual upload, download, round trip and jitter in the background (idle, and while uploading, which is what a
 call does) with Cloudflare's open-source speed test engine. The Checks panel gives one verdict for the tier you picked
-(good, unsteady, slow round trip, or too slow for this tier) on a single line of readings, and flags a round trip or
-jitter over Microsoft's limits for a good call (500 ms and 30 ms). Next to the tier picker, a small badge says whether
-your upload fits that tier. Test data goes to speed.cloudflare.com; the results summary the engine would normally post
-back to Cloudflare is switched off. Latency and jitter are measured over the web rather than the apps' own media
-servers, so treat them as a guide.
+(good, unsteady, slow round trip, or too slow for this tier), and a dot on each reading:
 
-After a recording, Call Check warns if your connection couldn't carry that tier on a real call (the app would drop to
-lower quality than the recording shows). Click **Test again** to re-measure.
+- **Upload:** green if it carries the tier's published figure, red if not (the app would drop to lower quality than this test shows).
+- **Download:** green if it's at least the same figure, amber if not.
+- **Round trip and jitter:** green within Microsoft's limits for a good call (500 ms and 30 ms), amber over them.
+
+Next to the tier picker, a small badge says whether your upload fits that tier.
+
+Your connection is then rechecked every 60 seconds while the page is open, so the dots follow your network as it
+changes. The first test moves about 40 MB; each recheck moves about 8 MB, enough to tell whether you can carry tiers of
+0.15 to 4 Mbps. Rechecks wait while you're recording or the tab is in the background. Click **Test again** to run a
+full test at any time.
+
+Test data goes to speed.cloudflare.com; the results summary the engine would normally post back to Cloudflare is
+switched off. Latency and jitter are measured over the web rather than the apps' own media servers, so treat them as a guide.
 
 ### Speaker echo test
 
@@ -112,7 +121,8 @@ with your mic, using the noise suppression, echo cancellation and auto gain you'
 It reports how far the beeps come back above your room's own background at those pitches: under 3 dB is no echo,
 3–12 dB a faint echo, and more than that means people will hear themselves back. These are rules of thumb, not vendor
 figures. The tips tell you what to change: headphones, speaker volume, mic position, or turning echo cancellation on.
-You can stop the test at any point.
+The button works at any time: it turns your mic on if it's off and stops the live monitor first. You can stop the
+test at any point.
 
 ### Lighting and framing check
 
