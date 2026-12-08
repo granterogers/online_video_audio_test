@@ -37,6 +37,10 @@ reading, each with a green, amber or red dot: lighting, framing, mic level, back
 trip, jitter and speaker echo. Its heading counts anything that needs fixing. On a narrower screen Checks moves under
 the live view, and on a phone everything stacks.
 
+Each section has its own colour so you can find it at a glance: input settings are cyan, the call is violet, live view
+and watch back are blue, and Checks is pink. The numbered steps in the header use the same colours. None of them is
+green, amber or red, so they never get confused with the readings' dots.
+
 Your own preview isn't mirrored, so you see what the other side sees. Turn on **Mirror my view** if you prefer the
 mirror image; it only changes your preview, never what's sent.
 
