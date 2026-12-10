@@ -75,14 +75,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12p
   #playCard .player{flex:0 1 calc((100cqw - 34px) * 9 / 16);min-height:120px}
   #player{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 }
-@media (min-width:1100px) and (max-height:820px){
-  .bar{padding:6px 20px}.brand p{display:none}.brand svg{width:26px;height:26px}
-  main{padding:8px 20px 10px;gap:12px}.work{gap:8px}
-  .card{padding:10px 14px}.card h2{margin-bottom:8px}
-  .card.collapsed h2{margin-bottom:0}
-  .procRow{margin-top:8px;padding-top:8px}
-  .chk{padding:6px 0}.mrow{min-height:24px}
-}
 /* input settings */
 .devGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @container (max-width:700px){.devGrid{grid-template-columns:1fr 1fr}}
@@ -139,11 +131,15 @@ button.link:hover:not(:disabled){transform:none;color:#fff}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:2px}
 .mgrid .m{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--muted);min-height:22px;white-space:nowrap}
 .mgrid .m b{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums}
+.mrow.nodot{padding-left:17px}
+.mgrid .m .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mgrid .m b{flex:none}
+.mrow > span:not(.badge){white-space:nowrap}
+.mrow .badge{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .netFoot{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:.6875rem;color:var(--muted)}
 .netFoot button.link{margin:0}
-.echoRow{display:flex;align-items:center;gap:10px;margin-top:6px}
-.echoRow button{white-space:nowrap;flex:none}
-.echoRow .hint{margin:0;font-size:.6875rem}
+#echoBtn{white-space:nowrap;flex:none;padding:3px 10px}
+.echoHint{margin:2px 0 0;font-size:.6875rem}
 .chk .warnbox{margin-top:6px;font-size:.6875rem;padding:6px 9px 6px 12px}
 .meters{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:4px 0 2px}
 .ch{font-size:.625rem;font-weight:700;color:var(--muted)}
@@ -306,6 +302,25 @@ button.rec.recording .recDot{border-radius:3px;background:var(--rec)}
 a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* short windows (laptops): placed last so these win over the rules above */
+@media (min-width:1100px) and (max-height:820px){
+  .bar{padding:6px 20px}.brand p{display:none}.brand svg{width:26px;height:26px}
+  main{padding:8px 20px 10px;gap:12px}.work{gap:8px}
+  .card{padding:10px 14px}.card h2{margin-bottom:8px}
+  .card.collapsed h2{margin-bottom:0}
+  .procRow{margin-top:8px;padding-top:8px}
+  .chk{padding:5px 0}.mrow{min-height:22px;padding:1px 0}
+  /* short windows: Diagnostics keeps every reading, but trims what's around them so it fits without scrolling */
+  .chk .warnbox > span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .echoHint,.meters .scale,.floorLine{display:none}
+  .panel{gap:6px}.panelHead{padding:6px 14px}.card.checks{padding-bottom:4px}
+  .mgrid .m{min-height:20px}
+  .mgrid.far{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px}
+  .mgrid.far .m{font-size:.6875rem;gap:3px}
+  .mgrid.far .dot{width:7px;height:7px}
+  .mrow .badge{padding-top:1px;padding-bottom:1px}
+  #echoBtn{padding:1px 9px;font-size:.6875rem}
+}
 </style>
 </head>
 <body>
@@ -322,7 +337,7 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
       <button class="step" data-go="playCard" disabled><i><span>4</span></i>Watch back</button>
     </nav>
     <a class="ver" href="https://github.com/granterogers/online_video_audio_test#accuracy" target="_blank" rel="noopener">How accurate is this?</a>
-    <span class="ver" id="ver">v1.22.0</span>
+    <span class="ver" id="ver">v1.23.0</span>
   </div>
 </header>
 
@@ -447,7 +462,7 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
             <span></span><div class="scale"><span style="left:25%">-60</span><span style="left:50%">-40</span><span style="left:75%">-20</span><span style="left:100%;transform:translateX(-100%)">0</span></div>
           </div>
           <div class="mrow"><i class="dot"></i><span>Background noise</span><span class="badge" id="floorBadge">–</span></div>
-          <div class="hint" style="margin:0;font-size:.6875rem">Background <b id="floor" style="color:#fff;font-weight:500">–</b> · <span id="chanNote"></span></div>
+          <div class="hint floorLine" style="margin:0;font-size:.6875rem">Background <b id="floor" style="color:#fff;font-weight:500">–</b> · <span id="chanNote"></span></div>
           <div id="micWarn"></div>
         </div>
 
@@ -455,13 +470,18 @@ a.ver{text-decoration:none}a.ver:hover{color:#fff;border-color:var(--line2)}
           <div class="mrow"><i class="dot"></i><span>Connection</span><span class="badge" id="netBadge">Testing…</span></div>
           <div class="mgrid" id="speedOut"></div>
           <div id="speedFit"></div>
-          <div class="netFoot"><button class="link" id="speedBtn">Test again</button><span id="netNext"></span></div>
+          <div class="netFoot"><button class="link" id="speedBtn">Test again</button><span id="netWhere" title="Cloudflare's nearest site to you, where upload, download, round trip and jitter were measured"></span><span id="netNext"></span></div>
+        </div>
+
+        <div class="chk" id="chkFar" title="Roughly how long a message takes to reach that part of the world and come back. Under 300 ms is fine for talking; over 800 ms people start talking over each other (ITU-T G.114).">
+          <div class="mrow nodot"><span>Round trip to callers in (ms)</span></div>
+          <div class="mgrid far" id="farOut"></div>
         </div>
 
         <div class="chk" id="chkEcho">
-          <div class="mrow"><i class="dot"></i><span>Speaker echo</span><span class="badge" id="echoBadge">Not tested</span></div>
-          <div class="echoRow"><button class="ghost small" id="echoBtn">Run echo test</button>
-            <span class="hint">No headphones? Plays beeps and listens for them. Stay quiet ~6 s.</span></div>
+          <div class="mrow"><i class="dot"></i><span>Speaker echo</span><span class="badge" id="echoBadge">Not tested</span>
+            <button class="ghost small" id="echoBtn" title="For speakers, not headphones: plays beeps and listens for them in your mic. Stay quiet for about 6 seconds.">Test</button></div>
+          <div class="hint echoHint">For speakers, not headphones: plays beeps and listens for them. Stay quiet ~6 s.</div>
           <div class="stats" id="echoStats"></div>
           <div id="echoWarn"></div>
         </div>
@@ -793,7 +813,9 @@ function warnBox(title, text, level = 'warn') {
   const d = document.createElement('div');
   d.className = 'warnbox ' + level;
   const b = document.createElement('b'); b.textContent = title + ' ';
-  d.append(b, text);
+  const s = document.createElement('span'); s.append(b, text);
+  d.append(s);
+  d.title = `${title} ${text}`;   // full text on hover, for short windows where it's cut to two lines
   return d;
 }
 function handsFreeWarning() {
@@ -979,7 +1001,7 @@ async function runEchoTest() {
   if (!localStream?.getAudioTracks().length) return;
   stopMonitor();                                   // the monitor would play into the test
   echoRunning = true; echoStop = false;
-  $('echoBtn').textContent = 'Stop echo test'; $('recBtn').disabled = true; $('monBtn').disabled = true;
+  $('echoBtn').textContent = 'Stop'; $('recBtn').disabled = true; $('monBtn').disabled = true;
   setBadge($('echoBadge'), { label: 'Listening…' }); $('echoStats').textContent = ''; $('echoWarn').replaceChildren();
   const ctx = audioCtx ??= new AudioContext();
   await ctx.resume();
@@ -1015,7 +1037,7 @@ async function runEchoTest() {
     $('echoStats').textContent = 'The test sound couldn\'t be played: ' + (e.message || e.name);
   } finally {
     cleanup();
-    echoRunning = false; $('echoBtn').textContent = 'Run echo test';
+    echoRunning = false; $('echoBtn').textContent = 'Test';
     $('recBtn').disabled = !localStream; $('monBtn').disabled = !localStream;
   }
 }
@@ -1098,8 +1120,59 @@ async function runSpeedTest(light = false) {
     showFit();
     nextCheckAt = Date.now() + SPEED.everyMs;
     recheckTimer = setTimeout(recheck, SPEED.everyMs);
+    showWhere();
+    runFarCheck();   // after the speed test, so the two don't compete for your connection
   }
 }
+
+// Which Cloudflare site the test reached. speed.cloudflare.com always answers from the site nearest you;
+// its trace says which (an airport code, e.g. LHR), and its location list turns that into a city.
+// The trace also includes your IP address: it is not shown or kept.
+let cfPlaces = null;
+async function showWhere() {
+  try {
+    const trace = await (await fetch('https://speed.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' })).text();
+    const colo = trace.match(/^colo=(\w+)/m)?.[1];
+    if (!colo) return;
+    if (!cfPlaces) cfPlaces = await fetch('https://speed.cloudflare.com/locations').then(r => r.json()).catch(() => []);
+    const p = cfPlaces.find(x => x.iata === colo);
+    $('netWhere').textContent = `Server: ${p ? `${p.city}, ${p.cca2}` : colo}`;
+  } catch { /* leave the line empty */ }
+}
+
+// Round trip to far-off regions: how much delay to expect when the other person is far away.
+// Each region is pinged at a public health-check address AWS runs there (a few hundred bytes each).
+// The first ping also sets up the connection, so it's dropped; the fastest of the rest is shown.
+// Dots: ITU-T G.114 says one-way delay up to 150 ms is fine for talking and up to 400 ms is usable,
+// so round trip up to 300 ms is green, up to 800 ms amber, more than that red.
+// Hong Kong is the nearest region reachable from outside mainland China.
+const FAR = {
+  regions: [['us-east-1', 'US East'], ['us-west-2', 'US West'], ['eu-central-1', 'Europe'],
+            ['ap-south-1', 'India'], ['ap-east-1', 'Hong Kong'], ['ap-southeast-2', 'Australia']],
+  pings: 4, goodMs: 300, okMs: 800,
+};
+let farBusy = false;
+async function pingRegion(code) {
+  const url = `https://dynamodb.${code}.amazonaws.com/ping`, times = [];
+  for (let i = 0; i < FAR.pings; i++) {
+    const t0 = performance.now();
+    try { await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000) }); } catch { continue; }
+    if (i) times.push(performance.now() - t0);
+  }
+  return times.length ? Math.min(...times) : null;
+}
+function showFar(ms) {
+  $('farOut').innerHTML = FAR.regions.map(([, name], i) => {
+    const v = ms?.[i], lv = v == null ? '' : v <= FAR.goodMs ? 'good' : v <= FAR.okMs ? 'warn' : 'bad';
+    return `<span class="m" title="${name}"><i class="dot ${lv}"></i><span class="nm">${name}</span><b>${!ms ? '…' : v == null ? '–' : Math.round(v)}</b></span>`;
+  }).join('');
+}
+async function runFarCheck() {
+  if (farBusy) return;
+  farBusy = true;
+  try { showFar(await Promise.all(FAR.regions.map(([code]) => pingRegion(code)))); } finally { farBusy = false; }
+}
+showFar(null);
 function recheck() {
   if (document.hidden || recording) { recheckTimer = setTimeout(recheck, 5000); return; }   // try again shortly
   runSpeedTest(true);

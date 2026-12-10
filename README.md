@@ -37,8 +37,9 @@ On a laptop or desktop the whole page fits the window, with no scrolling. The st
 view takes whatever room is left, staying 16:9. Watch back takes the live view's place once you've recorded, with a
 button to go back. On the right, the **Diagnostics** panel shows how you're coming across right now, one row per
 reading, each with a green, amber or red dot: lighting, framing, mic level, background noise, upload, download, round
-trip, jitter and speaker echo. Its heading counts anything that needs fixing. On a narrower screen Diagnostics moves under
-the live view, and on a phone everything stacks.
+trip, jitter, round trip to callers in six regions, and speaker echo. Its heading counts anything that needs fixing.
+On a short laptop screen, warnings are trimmed to two lines (hover for the full text) so the panel still fits without
+scrolling. On a narrower screen Diagnostics moves under the live view, and on a phone everything stacks.
 
 Each section has its own colour so you can find it at a glance: input settings are cyan, the call is violet, live view
 and watch back are blue, and Diagnostics is yellow. The numbered steps in the header use the same colours.
@@ -120,6 +121,25 @@ full test at any time.
 Test data goes to speed.cloudflare.com; the results summary the engine would normally post back to Cloudflare is
 switched off. Latency and jitter are measured over the web rather than the apps' own media servers, so treat them as a guide.
 
+**Which server?** speed.cloudflare.com always answers from Cloudflare's site nearest you, and there's no way to pick
+another from a browser. That's the right one to test against: Teams, Zoom and Webex also send your audio and video to
+their nearest server first, and carry it the rest of the way on their own networks. The line next to **Test again**
+names the site that was used (for example "Server: London, GB"). If it's in another country, you're probably on a VPN.
+
+### Round trip to callers in other regions
+
+Talking to someone far away adds delay rather than lowering your speed. After each connection test, Call Check times
+a few tiny requests (a few hundred bytes each) to public health-check addresses AWS runs in six regions: US East
+(Virginia), US West (Oregon), Europe (Frankfurt), India (Mumbai), Hong Kong and Australia (Sydney). It shows the
+fastest round trip to each, in milliseconds. The first request to each region is ignored because it also sets up the
+connection. Hong Kong is the nearest region reachable from outside mainland China; inside China, the apps run
+separate networks and results depend on the national firewall, so no figure here can stand in for that.
+
+The dots use [ITU-T G.114](https://www.itu.int/rec/T-REC-G.114), which says one-way delay up to 150 ms is fine for
+conversation and up to 400 ms is usable. So a round trip up to 300 ms is green, up to 800 ms amber, and more than that
+red: expect people to talk over each other. The figure covers the network only, from you to that region; the other
+person's own connection and the app's processing add a little more.
+
 ### Speaker echo test
 
 For calls without headphones. Call Check plays short beeps at three pitches through your chosen speaker and listens
@@ -127,8 +147,8 @@ with your mic, using the noise suppression, echo cancellation and auto gain you'
 It reports how far the beeps come back above your room's own background at those pitches: under 3 dB is no echo,
 3–12 dB a faint echo, and more than that means people will hear themselves back. These are rules of thumb, not vendor
 figures. The tips tell you what to change: headphones, speaker volume, mic position, or turning echo cancellation on.
-The button works at any time: it turns your mic on if it's off and stops the live monitor first. You can stop the
-test at any point.
+The **Test** button on the Speaker echo row works at any time: it turns your mic on if it's off and stops the live
+monitor first. You can stop the test at any point.
 
 ### Lighting and framing check
 
